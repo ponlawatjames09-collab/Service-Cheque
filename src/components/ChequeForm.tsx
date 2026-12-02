@@ -91,7 +91,7 @@ export function ChequeForm({
     <form onSubmit={handleFormSubmit} className="bg-slate-900 rounded-xl border border-slate-800 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
         <div>
-          <h2 className="text-base font-semibold text-slate-100">ฟอร์มบันทึกรับเช็ค</h2>
+          <h2 className="text-base font-semibold text-slate-100">ฟอร์มบันทึกรายการติดตามรายได้</h2>
           <p className="mt-0.5 text-xs text-slate-400">
             บันทึกข้อมูลเข้า Google Sheet และส่งแจ้งเตือน Telegram ทันที
           </p>

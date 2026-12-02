@@ -264,7 +264,7 @@ export default function App() {
 
   const navItems: Array<{ id: ActiveTab; label: string }> = [
     { id: 'overview', label: 'ภาพรวม' },
-    { id: 'list', label: 'รายการเช็ค' },
+    { id: 'list', label: 'รายการติดตามรายได้' },
     { id: 'receivables', label: 'รายงานลูกหนี้ค้างชำระ' },
     { id: 'service-billing', label: 'รายการงานวางบิลฝ่าย service' },
   ];
@@ -304,7 +304,7 @@ export default function App() {
               onClick={() => setIsFormModalOpen(true)}
               className="min-h-[36px] px-3.5 py-1.5 text-xs font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-500 transition-colors whitespace-nowrap shrink-0"
             >
-              บันทึกรายการแจ้งเตือนการรับเช็คใหม่
+              บันทึกรายการติดตามรายได้
             </button>
           </div>
         </div>
