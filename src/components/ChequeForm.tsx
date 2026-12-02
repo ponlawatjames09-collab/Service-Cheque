@@ -88,11 +88,11 @@ export function ChequeForm({
   };
 
   return (
-    <form onSubmit={handleFormSubmit} className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+    <form onSubmit={handleFormSubmit} className="bg-slate-900 rounded-xl border border-slate-800 p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">ฟอร์มบันทึกรับเช็ค</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h2 className="text-base font-semibold text-slate-100">ฟอร์มบันทึกรับเช็ค</h2>
+          <p className="mt-0.5 text-xs text-slate-400">
             บันทึกข้อมูลเข้า Google Sheet และส่งแจ้งเตือน Telegram ทันที
           </p>
         </div>
@@ -101,7 +101,7 @@ export function ChequeForm({
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="min-h-[40px] min-w-[40px] -mr-2 -mt-1 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="min-h-[40px] min-w-[40px] -mr-2 -mt-1 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -111,7 +111,7 @@ export function ChequeForm({
       {errorMsg && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+          className="mt-4 rounded-lg border border-rose-500/30 bg-rose-950/50 px-3.5 py-2.5 text-xs font-medium text-rose-300"
         >
           {errorMsg}
         </div>
@@ -120,7 +120,7 @@ export function ChequeForm({
       <div className="mt-4 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label htmlFor="cheque-date" className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label htmlFor="cheque-date" className="block text-xs font-medium text-slate-300 mb-1.5">
               A · วันที่
             </label>
             <input
@@ -129,12 +129,12 @@ export function ChequeForm({
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required
-              className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono-nums text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
             />
           </div>
 
           <div>
-            <label htmlFor="cheque-invoice" className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label htmlFor="cheque-invoice" className="block text-xs font-medium text-slate-300 mb-1.5">
               B · Invoice
             </label>
             <input
@@ -144,13 +144,13 @@ export function ChequeForm({
               onChange={(e) => setInvoice(e.target.value)}
               placeholder="เช่น INV-2026-0142"
               required
-              className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono-nums text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="cheque-customer" className="block text-xs font-medium text-slate-700 mb-1.5">
+          <label htmlFor="cheque-customer" className="block text-xs font-medium text-slate-300 mb-1.5">
             C · ชื่อลูกค้า
           </label>
           <input
@@ -160,13 +160,13 @@ export function ChequeForm({
             onChange={(e) => setCustomerName(e.target.value)}
             placeholder="ระบุชื่อบริษัท หรือชื่อลูกค้า"
             required
-            className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label htmlFor="cheque-scode" className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label htmlFor="cheque-scode" className="block text-xs font-medium text-slate-300 mb-1.5">
               D · S (รหัสงาน / Service)
             </label>
             <input
@@ -175,12 +175,12 @@ export function ChequeForm({
               value={sCode}
               onChange={(e) => setSCode(e.target.value)}
               placeholder="เช่น S-015"
-              className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono-nums text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
             />
           </div>
 
           <div>
-            <label htmlFor="cheque-amount" className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label htmlFor="cheque-amount" className="block text-xs font-medium text-slate-300 mb-1.5">
               E · ยอดเงิน (บาท)
             </label>
             <input
@@ -191,16 +191,16 @@ export function ChequeForm({
               onChange={(e) => setAmountStr(e.target.value)}
               placeholder="0.00"
               required
-              className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono-nums text-right text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-right text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
             />
           </div>
         </div>
 
         <div>
-          <span className="block text-xs font-medium text-slate-700 mb-1.5">
+          <span className="block text-xs font-medium text-slate-300 mb-1.5">
             G · ผู้รับผิดชอบเขต
           </span>
-          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg border border-slate-200/80">
+          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-950/80 rounded-lg border border-slate-800">
             {ZONE_OWNERS.map((owner) => (
               <button
                 key={owner}
@@ -208,8 +208,8 @@ export function ChequeForm({
                 onClick={() => setZoneOwner(owner)}
                 className={`min-h-[40px] rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                   zoneOwner === owner
-                    ? 'bg-white text-teal-800 shadow-xs ring-1 ring-slate-200/70'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-slate-800 text-teal-300 ring-1 ring-teal-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {owner}
@@ -220,14 +220,14 @@ export function ChequeForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label htmlFor="cheque-status" className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label htmlFor="cheque-status" className="block text-xs font-medium text-slate-300 mb-1.5">
               H · สถานะ
             </label>
             <select
               id="cheque-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as ChequeStatus)}
-              className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
             >
               {CHEQUE_STATUSES.map((st) => (
                 <option key={st} value={st}>
@@ -238,14 +238,14 @@ export function ChequeForm({
           </div>
 
           <div>
-            <label htmlFor="cheque-tech" className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label htmlFor="cheque-tech" className="block text-xs font-medium text-slate-300 mb-1.5">
               I · ช่างที่รับผิดชอบ
             </label>
             <select
               id="cheque-tech"
               value={technician}
               onChange={(e) => setTechnician(e.target.value)}
-              className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
             >
               {TECHNICIANS.map((name) => (
                 <option key={name} value={name}>
@@ -257,7 +257,7 @@ export function ChequeForm({
         </div>
 
         <div>
-          <label htmlFor="cheque-remark" className="block text-xs font-medium text-slate-700 mb-1.5">
+          <label htmlFor="cheque-remark" className="block text-xs font-medium text-slate-300 mb-1.5">
             F · Remark (เลขเช็ค / ธนาคาร / หมายเหตุ)
           </label>
           <textarea
@@ -266,14 +266,14 @@ export function ChequeForm({
             value={remark}
             onChange={(e) => setRemark(e.target.value)}
             placeholder="เช่น เช็คกสิกร เลขที่ 1049281 ลงวันที่ 25/11/69"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            className="w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
           />
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 active:scale-[0.99] disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
         >
           <Send className="w-4 h-4 shrink-0" />
           <span>{isSubmitting ? 'กำลังบันทึกและส่งแจ้งเตือน...' : submitLabel}</span>

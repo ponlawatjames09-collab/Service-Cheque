@@ -270,18 +270,18 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 lg:pb-10">
-      <header className="sticky top-0 z-30 h-12 md:h-14 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20 lg:pb-10">
+      <header className="sticky top-0 z-30 h-12 md:h-14 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 xl:gap-8">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
-            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="text-base sm:text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0"
           >
             Service Cheque
           </button>
 
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-slate-600" aria-label="เมนูหลัก">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-slate-400" aria-label="เมนูหลัก">
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -289,8 +289,8 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                   activeTab === item.id
-                    ? 'text-teal-800 border-teal-700'
-                    : 'border-transparent hover:text-slate-900'
+                    ? 'text-teal-300 border-teal-400'
+                    : 'border-transparent hover:text-slate-100'
                 }`}
               >
                 {item.label}
@@ -302,7 +302,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsFormModalOpen(true)}
-              className="min-h-[36px] px-3.5 py-1.5 text-xs font-medium text-white bg-teal-700 rounded-lg hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-3.5 py-1.5 text-xs font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-500 transition-colors whitespace-nowrap shrink-0"
             >
               บันทึกรายการแจ้งเตือนการรับเช็คใหม่
             </button>
@@ -370,7 +370,7 @@ export default function App() {
       </main>
 
       <nav
-        className="fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 lg:hidden grid grid-cols-4"
+        className="fixed bottom-0 left-0 right-0 z-40 h-14 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 lg:hidden grid grid-cols-4"
         aria-label="แถบนำทางมือถือ"
       >
         {(
@@ -388,7 +388,7 @@ export default function App() {
               type="button"
               onClick={() => setActiveTab(id)}
               className={`flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                isActive ? 'text-teal-700' : 'text-slate-500 hover:text-slate-900'
+                isActive ? 'text-teal-300' : 'text-slate-400 hover:text-slate-100'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -400,14 +400,14 @@ export default function App() {
 
       {isFormModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 md:p-4"
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-xs p-0 md:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="กล่องกรอกข้อมูลบันทึกรับเช็ค"
           onClick={() => !isSubmitting && setIsFormModalOpen(false)}
         >
           <div
-            className="w-full md:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl md:rounded-xl shadow-xl"
+            className="w-full md:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl md:rounded-xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <ChequeForm
@@ -451,22 +451,22 @@ export default function App() {
           className="fixed bottom-18 md:bottom-6 right-4 left-4 md:left-auto md:max-w-sm z-50"
         >
           <div
-            className={`rounded-xl border px-4 py-3 shadow-lg flex items-start justify-between gap-3 bg-white ${
+            className={`rounded-xl border px-4 py-3 shadow-2xl flex items-start justify-between gap-3 bg-slate-900 ${
               toast.type === 'success'
-                ? 'border-emerald-200 text-slate-900'
+                ? 'border-emerald-500/40 text-slate-100'
                 : toast.type === 'warning'
-                ? 'border-amber-200 text-slate-900'
-                : 'border-rose-200 text-rose-900'
+                ? 'border-amber-500/40 text-slate-100'
+                : 'border-rose-500/40 text-rose-200'
             }`}
           >
             <div className="flex items-start gap-2.5 text-xs sm:text-sm">
               <CheckCircle2
                 className={`w-4 h-4 mt-0.5 shrink-0 ${
                   toast.type === 'success'
-                    ? 'text-emerald-600'
+                    ? 'text-emerald-400'
                     : toast.type === 'warning'
-                    ? 'text-amber-600'
-                    : 'text-rose-600'
+                    ? 'text-amber-400'
+                    : 'text-rose-400'
                 }`}
               />
               <span>{toast.message}</span>
@@ -475,7 +475,7 @@ export default function App() {
               type="button"
               onClick={() => setToast(null)}
               aria-label="ปิดการแจ้งเตือน"
-              className="text-slate-400 hover:text-slate-700 shrink-0"
+              className="text-slate-400 hover:text-slate-200 shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

@@ -17,68 +17,68 @@ export function getStatusVisual(status: ChequeStatus | string) {
   switch (status) {
     case 'เข้าบัญชีแล้ว':
       return {
-        textClass: 'text-emerald-700',
-        barClass: 'bg-emerald-600',
+        textClass: 'text-emerald-400',
+        barClass: 'bg-emerald-500',
         Icon: CheckCircle2,
       };
     case 'รับเช็คแล้ว':
       return {
-        textClass: 'text-teal-700',
-        barClass: 'bg-teal-600',
+        textClass: 'text-teal-400',
+        barClass: 'bg-teal-500',
         Icon: Banknote,
       };
     case 'นำฝากแล้ว':
       return {
-        textClass: 'text-sky-700',
-        barClass: 'bg-sky-600',
+        textClass: 'text-sky-400',
+        barClass: 'bg-sky-500',
         Icon: Landmark,
       };
     case 'เลื่อนรับเช็ค':
       return {
-        textClass: 'text-amber-700',
+        textClass: 'text-amber-400',
         barClass: 'bg-amber-500',
         Icon: CalendarClock,
       };
     case 'เช็คมีปัญหา / ยกเลิก':
       return {
-        textClass: 'text-rose-700',
-        barClass: 'bg-rose-600',
+        textClass: 'text-rose-400',
+        barClass: 'bg-rose-500',
         Icon: AlertTriangle,
       };
     case 'กำลังดำเนินการติดตาม':
       return {
-        textClass: 'text-sky-700',
-        barClass: 'bg-sky-500',
+        textClass: 'text-sky-300',
+        barClass: 'bg-sky-400',
         Icon: Hourglass,
       };
     case 'รอลดหนี้ในระบบ':
       return {
-        textClass: 'text-amber-700',
-        barClass: 'bg-amber-500',
+        textClass: 'text-amber-300',
+        barClass: 'bg-amber-400',
         Icon: FileMinus2,
       };
     case 'ติดตามวางบิลใหม่':
       return {
-        textClass: 'text-indigo-700',
-        barClass: 'bg-indigo-600',
+        textClass: 'text-indigo-300',
+        barClass: 'bg-indigo-400',
         Icon: FileText,
       };
     case 'รอแก้ไขเอกสารเพิ่มเติม':
       return {
-        textClass: 'text-orange-700',
-        barClass: 'bg-orange-500',
+        textClass: 'text-orange-300',
+        barClass: 'bg-orange-400',
         Icon: FileEdit,
       };
     case 'อื่นๆ':
       return {
-        textClass: 'text-slate-700',
-        barClass: 'bg-slate-500',
+        textClass: 'text-slate-300',
+        barClass: 'bg-slate-400',
         Icon: MoreHorizontal,
       };
     case 'รอรับเช็ค':
     default:
       return {
-        textClass: 'text-amber-700',
+        textClass: 'text-amber-400',
         barClass: 'bg-amber-500',
         Icon: Clock,
       };

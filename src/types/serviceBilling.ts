@@ -53,6 +53,17 @@ const MONTH_INDEX: Record<string, { num: number; th: string }> = {
   DEC: { num: 12, th: 'ธ.ค.' },
 };
 
+export function getCurrentMonthTabBangkok(): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Bangkok',
+    month: 'short',
+    year: 'numeric',
+  }).formatToParts(new Date());
+  const month = (parts.find((p) => p.type === 'month')?.value || 'DEC').toUpperCase();
+  const year = parts.find((p) => p.type === 'year')?.value || String(new Date().getFullYear());
+  return `${month}${year}`;
+}
+
 export function parseMonthTabMeta(monthTab: string): {
   monthLabelTh: string;
   monthOrder: number;

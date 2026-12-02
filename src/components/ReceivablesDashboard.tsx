@@ -423,13 +423,13 @@ export function ReceivablesDashboard({
   if (isLoading && records.length === 0) {
     return (
       <section className="space-y-4">
-        <div className="h-10 w-64 bg-slate-200/70 rounded-lg animate-pulse" />
+        <div className="h-10 w-64 bg-slate-800/70 rounded-lg animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-32 bg-white rounded-xl border border-slate-200 animate-pulse" />
+            <div key={n} className="h-32 bg-slate-900 rounded-xl border border-slate-800 animate-pulse" />
           ))}
         </div>
-        <div className="h-64 bg-white rounded-xl border border-slate-200 animate-pulse" />
+        <div className="h-64 bg-slate-900 rounded-xl border border-slate-800 animate-pulse" />
       </section>
     );
   }
@@ -441,19 +441,19 @@ export function ReceivablesDashboard({
       {/* Header & Actions */}
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
             รายงานลูกหนี้ค้างชำระ
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <p className="mt-0.5 text-sm text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>
               อัปเดตข้อมูล:{' '}
-              <span className="font-medium text-slate-700 font-mono-nums">
+              <span className="font-medium text-slate-200 font-mono-nums">
                 {meta?.updateDate || '20/11/2569'}
               </span>
             </span>
-            <span className="text-slate-300" aria-hidden="true">·</span>
+            <span className="text-slate-600" aria-hidden="true">·</span>
             <span className="tabular-nums">{records.length} รายการ</span>
-            <span className="text-slate-300" aria-hidden="true">·</span>
+            <span className="text-slate-600" aria-hidden="true">·</span>
             <span>{sourceLabel}</span>
           </p>
         </div>
@@ -469,7 +469,7 @@ export function ReceivablesDashboard({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="min-h-[40px] px-3.5 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100/70 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-1.5 text-xs font-medium text-teal-300 bg-teal-950/60 border border-teal-800/70 rounded-lg hover:bg-teal-900/60 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>นำเข้า CSV อัปเดต</span>
@@ -479,7 +479,7 @@ export function ReceivablesDashboard({
             <button
               type="button"
               onClick={onResetToSnapshot}
-              className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-900 border border-slate-700 rounded-lg hover:bg-slate-800 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>กลับค่าตั้งต้น</span>
@@ -490,7 +490,7 @@ export function ReceivablesDashboard({
             type="button"
             onClick={onRefresh}
             disabled={isLoading}
-            className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-60 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-900 border border-slate-700 rounded-lg hover:bg-slate-800 disabled:opacity-60 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>ซิงค์ Google Sheet</span>
@@ -500,7 +500,7 @@ export function ReceivablesDashboard({
             type="button"
             onClick={handleExportCsv}
             disabled={filteredRecords.length === 0}
-            className="min-h-[40px] px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-1.5 text-xs font-medium text-slate-200 bg-slate-900 border border-slate-700 rounded-lg hover:bg-slate-800 disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             <span>ส่งออก CSV</span>
@@ -510,19 +510,19 @@ export function ReceivablesDashboard({
 
       {/* Sheet Access Hint (when sheet is private 401 and showing snapshot) */}
       {dataset && !dataset.sheetAccessible && dataset.source === 'sheet_snapshot' && (
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
+        <div className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-300">
           <div className="flex items-start gap-2">
-            <Info className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+            <Info className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
             <span>
               แสดงข้อมูลชุดวิเคราะห์ล่าสุดจากตารางลูกหนี้ (<span className="font-mono-nums">{meta?.reportTitle}</span>) — หากต้องการให้ระบบดึงข้อมูลสดจาก Google Sheet{' '}
-              <code className="font-mono-nums text-slate-800">{AR_SHEET_ID}</code> อัตโนมัติ กรุณาเปิดสิทธิ์แชร์ชีตเป็น &quot;ทุกคนที่มีลิงก์ดูได้&quot; แล้วกดซิงค์
+              <code className="font-mono-nums text-slate-100">{AR_SHEET_ID}</code> อัตโนมัติ กรุณาเปิดสิทธิ์แชร์ชีตเป็น &quot;ทุกคนที่มีลิงก์ดูได้&quot; แล้วกดซิงค์
             </span>
           </div>
           <a
             href={AR_SHEET_EDIT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-teal-700 hover:text-teal-900 font-medium whitespace-nowrap shrink-0 underline underline-offset-2"
+            className="text-teal-400 hover:text-teal-300 font-medium whitespace-nowrap shrink-0 underline underline-offset-2"
           >
             เปิด Google Sheet
           </a>
@@ -532,15 +532,15 @@ export function ReceivablesDashboard({
       {/* 4-Column KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         {/* KPI 1: Total Outstanding */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
-          <div className="text-xs font-medium text-slate-500">ยอดเงินที่ค้างจ่ายรวมทั้งหมด</div>
-          <div className="mt-2 text-2xl font-bold text-slate-900 font-mono-nums tracking-tight">
+        <div className="bg-slate-900 rounded-xl border border-slate-800 p-4 sm:p-5">
+          <div className="text-xs font-medium text-slate-400">ยอดเงินที่ค้างจ่ายรวมทั้งหมด</div>
+          <div className="mt-2 text-2xl font-bold text-slate-100 font-mono-nums tracking-tight">
             ฿{formatTHB(analytics.totalOutstanding)}
           </div>
-          <div className="mt-2 space-y-0.5 text-xs text-slate-500 font-mono-nums">
+          <div className="mt-2 space-y-0.5 text-xs text-slate-400 font-mono-nums">
             <div>มูลค่าสินค้าตามบิล: ฿{formatTHB(analytics.totalInvoice)}</div>
             {analytics.totalPaid > 0 && (
-              <div className="text-emerald-700">
+              <div className="text-emerald-400">
                 ชำระแล้วบางส่วน: ฿{formatTHB(analytics.totalPaid)} ({analytics.partialPaidCount} บิล)
               </div>
             )}
@@ -554,28 +554,28 @@ export function ReceivablesDashboard({
             setBucketFilter((prev) => (prev === 'notDue' ? 'all' : 'notDue'));
             setPage(1);
           }}
-          className={`text-left bg-white rounded-xl border p-4 sm:p-5 transition-colors ${
+          className={`text-left bg-slate-900 rounded-xl border p-4 sm:p-5 transition-colors ${
             bucketFilter === 'notDue'
-              ? 'border-teal-600 ring-2 ring-teal-600/15'
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'border-teal-500 ring-2 ring-teal-500/20'
+              : 'border-slate-800 hover:border-slate-700'
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>ยังไม่ถึงกำหนดชำระ</span>
-            <span className="font-mono-nums font-semibold text-teal-800">
+            <span className="font-mono-nums font-semibold text-teal-400">
               {analytics.notDuePct}%
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold text-teal-800 font-mono-nums tracking-tight">
+          <div className="mt-2 text-2xl font-bold text-teal-400 font-mono-nums tracking-tight">
             ฿{formatTHB(analytics.bucketTotals.notDue.amount)}
           </div>
-          <div className="mt-2.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-2.5 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-teal-600 transition-all duration-300"
+              className="h-full bg-teal-500 transition-all duration-300"
               style={{ width: `${analytics.notDuePct}%` }}
             />
           </div>
-          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
+          <div className="mt-1.5 text-xs text-slate-400 tabular-nums">
             {analytics.bucketTotals.notDue.count} รายการอยู่ในกำหนดปกติ
           </div>
         </button>
@@ -587,28 +587,28 @@ export function ReceivablesDashboard({
             setBucketFilter((prev) => (prev === 'overdue_any' ? 'all' : 'overdue_any'));
             setPage(1);
           }}
-          className={`text-left bg-white rounded-xl border p-4 sm:p-5 transition-colors ${
+          className={`text-left bg-slate-900 rounded-xl border p-4 sm:p-5 transition-colors ${
             bucketFilter === 'overdue_any'
-              ? 'border-amber-600 ring-2 ring-amber-600/15'
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'border-amber-500 ring-2 ring-amber-500/20'
+              : 'border-slate-800 hover:border-slate-700'
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>เกินกำหนดชำระรวม (ทุกช่วง)</span>
-            <span className="font-mono-nums font-semibold text-amber-700">
+            <span className="font-mono-nums font-semibold text-amber-400">
               {analytics.overduePct}%
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold text-amber-700 font-mono-nums tracking-tight">
+          <div className="mt-2 text-2xl font-bold text-amber-400 font-mono-nums tracking-tight">
             ฿{formatTHB(analytics.totalOverdue)}
           </div>
-          <div className="mt-2.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-2.5 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-amber-500 transition-all duration-300"
               style={{ width: `${analytics.overduePct}%` }}
             />
           </div>
-          <div className="mt-1.5 text-xs text-slate-500 font-mono-nums truncate">
+          <div className="mt-1.5 text-xs text-slate-400 font-mono-nums truncate">
             {analytics.overdueAnyCount} บิล · 60ว. {formatCompactTHB(analytics.bucketTotals.b60.amount)} · 90ว. {formatCompactTHB(analytics.bucketTotals.b90.amount)}
           </div>
         </button>
@@ -620,42 +620,42 @@ export function ReceivablesDashboard({
             setBucketFilter((prev) => (prev === 'over120' ? 'all' : 'over120'));
             setPage(1);
           }}
-          className={`text-left bg-white rounded-xl border p-4 sm:p-5 transition-colors ${
+          className={`text-left bg-slate-900 rounded-xl border p-4 sm:p-5 transition-colors ${
             bucketFilter === 'over120'
-              ? 'border-rose-600 ring-2 ring-rose-600/15'
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'border-rose-500 ring-2 ring-rose-500/20'
+              : 'border-slate-800 hover:border-slate-700'
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-rose-600" />
+              <Flame className="w-3.5 h-3.5 text-rose-400" />
               <span>ค้างนานวิกฤต (เกิน 120 วัน)</span>
             </span>
-            <span className="font-mono-nums font-semibold text-rose-700">
+            <span className="font-mono-nums font-semibold text-rose-400">
               {analytics.over120Pct}%
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold text-rose-700 font-mono-nums tracking-tight">
+          <div className="mt-2 text-2xl font-bold text-rose-400 font-mono-nums tracking-tight">
             ฿{formatTHB(analytics.bucketTotals.over120.amount)}
           </div>
-          <div className="mt-2.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-2.5 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-rose-600 transition-all duration-300"
+              className="h-full bg-rose-500 transition-all duration-300"
               style={{ width: `${analytics.over120Pct}%` }}
             />
           </div>
-          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
+          <div className="mt-1.5 text-xs text-slate-400 tabular-nums">
             {analytics.bucketTotals.over120.count} รายการต้องเร่งติดตามเร่งด่วน
           </div>
         </button>
       </div>
 
       {/* Interactive 5-Bucket Aging Structure */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div className="bg-slate-900 rounded-xl border border-slate-800 p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">โครงสร้างอายุลูกหนี้ตามช่วงเวลา (Aging Analysis)</h2>
-            <p className="text-xs text-slate-500">คลิกที่ช่วงอายุหนี้เพื่อกรองดูรายการใบแจ้งหนี้ในตารางด้านล่าง</p>
+            <h2 className="text-sm font-semibold text-slate-100">โครงสร้างอายุลูกหนี้ตามช่วงเวลา (Aging Analysis)</h2>
+            <p className="text-xs text-slate-400">คลิกที่ช่วงอายุหนี้เพื่อกรองดูรายการใบแจ้งหนี้ในตารางด้านล่าง</p>
           </div>
           {bucketFilter !== 'all' && (
             <button
@@ -664,7 +664,7 @@ export function ReceivablesDashboard({
                 setBucketFilter('all');
                 setPage(1);
               }}
-              className="self-start sm:self-auto text-xs font-medium text-teal-800 hover:text-teal-950 underline underline-offset-2"
+              className="self-start sm:self-auto text-xs font-medium text-teal-400 hover:text-teal-300 underline underline-offset-2"
             >
               แสดงทุกช่วงอายุหนี้
             </button>
@@ -673,7 +673,7 @@ export function ReceivablesDashboard({
 
         {/* Proportional Segmented Bar */}
         <div
-          className="h-3.5 w-full rounded-lg overflow-hidden bg-slate-100 flex gap-px"
+          className="h-3.5 w-full rounded-lg overflow-hidden bg-slate-800 flex gap-px"
           role="img"
           aria-label="สัดส่วนยอดค้างชำระแยกตามอายุหนี้"
         >
@@ -709,8 +709,8 @@ export function ReceivablesDashboard({
                 }}
                 className={`text-left rounded-lg border p-3 transition-colors ${
                   active
-                    ? `${m.surfaceClass} ${m.borderClass} ring-2 ring-slate-900/10`
-                    : 'border-slate-200 hover:bg-slate-50'
+                    ? `${m.surfaceClass} ${m.borderClass} ring-2 ring-slate-100/10`
+                    : 'border-slate-800 bg-slate-950/40 hover:bg-slate-800/70'
                 }`}
               >
                 <div className={`flex items-center justify-between gap-1 text-xs font-medium ${m.textClass}`}>
@@ -720,10 +720,10 @@ export function ReceivablesDashboard({
                   </span>
                   <span className="font-mono-nums shrink-0">{b.pct}%</span>
                 </div>
-                <div className="mt-1.5 text-sm sm:text-base font-bold text-slate-900 font-mono-nums">
+                <div className="mt-1.5 text-sm sm:text-base font-bold text-slate-100 font-mono-nums">
                   ฿{formatTHB(b.amount)}
                 </div>
-                <div className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                <div className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
                   {b.count} บิล
                 </div>
               </button>
@@ -735,23 +735,23 @@ export function ReceivablesDashboard({
       {/* 2-Column Deep Analytics: Zone/Owner Risk + Top Customers / Critical Risk */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Zone / Owner Breakdown */}
-        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+        <div className="lg:col-span-6 bg-slate-900 rounded-xl border border-slate-800 p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-800">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-slate-100">
                 สรุปภาระหนี้ตาม{groupingView === 'zone' ? 'เขต / ทีมรับผิดชอบ' : 'ผู้รับผิดชอบรายบุคคล'}
               </h2>
-              <p className="text-xs text-slate-500">คลิกรายการเพื่อกรองตารางด้านล่าง</p>
+              <p className="text-xs text-slate-400">คลิกรายการเพื่อกรองตารางด้านล่าง</p>
             </div>
 
-            <div className="inline-flex p-0.5 bg-slate-100 rounded-lg border border-slate-200/80 self-start">
+            <div className="inline-flex p-0.5 bg-slate-950 rounded-lg border border-slate-800 self-start">
               <button
                 type="button"
                 onClick={() => setGroupingView('zone')}
                 className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-md transition-colors ${
                   groupingView === 'zone'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-slate-800 text-slate-100 shadow-xs'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 ตามเขต ({analytics.byZone.length})
@@ -761,8 +761,8 @@ export function ReceivablesDashboard({
                 onClick={() => setGroupingView('owner')}
                 className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-md transition-colors ${
                   groupingView === 'owner'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-slate-800 text-slate-100 shadow-xs'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 รายบุคคล ({analytics.byOwner.length})
@@ -770,7 +770,7 @@ export function ReceivablesDashboard({
             </div>
           </div>
 
-          <div className="mt-3 divide-y divide-slate-100 max-h-[420px] overflow-y-auto pr-1">
+          <div className="mt-3 divide-y divide-slate-800/80 max-h-[420px] overflow-y-auto pr-1">
             {groupRows.map((item) => {
               const total = item.outstanding || 1;
               const notDueW = (item.notDue / total) * 100;
@@ -792,44 +792,44 @@ export function ReceivablesDashboard({
                     setPage(1);
                   }}
                   className={`w-full text-left py-3 px-2.5 -mx-1 rounded-lg transition-colors ${
-                    isSelected ? 'bg-teal-50/70' : 'hover:bg-slate-50'
+                    isSelected ? 'bg-teal-950/60' : 'hover:bg-slate-800/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="text-sm font-semibold text-slate-900">{item.name}</span>
-                      <span className="ml-2 text-xs text-slate-500 tabular-nums">
+                      <span className="text-sm font-semibold text-slate-100">{item.name}</span>
+                      <span className="ml-2 text-xs text-slate-400 tabular-nums">
                         {item.count} บิล
                       </span>
                     </div>
-                    <span className="text-sm font-bold text-slate-900 font-mono-nums shrink-0">
+                    <span className="text-sm font-bold text-slate-100 font-mono-nums shrink-0">
                       ฿{formatTHB(item.outstanding)}
                     </span>
                   </div>
 
                   {/* Stacked proportion: teal (not due), amber (60-120), rose (>120) */}
-                  <div className="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden flex">
+                  <div className="mt-2 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden flex">
                     {notDueW > 0 && (
-                      <div className="h-full bg-teal-600" style={{ width: `${notDueW}%` }} />
+                      <div className="h-full bg-teal-500" style={{ width: `${notDueW}%` }} />
                     )}
                     {midW > 0 && (
                       <div className="h-full bg-amber-500" style={{ width: `${midW}%` }} />
                     )}
                     {overW > 0 && (
-                      <div className="h-full bg-rose-600" style={{ width: `${overW}%` }} />
+                      <div className="h-full bg-rose-500" style={{ width: `${overW}%` }} />
                     )}
                   </div>
 
                   <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] font-mono-nums">
-                    <span className="text-slate-500">
+                    <span className="text-slate-400">
                       ยังไม่ถึงกำหนด ฿{formatCompactTHB(item.notDue)}
                     </span>
                     <div className="flex items-center gap-2.5">
-                      <span className={item.overdueTotal > 0 ? 'text-amber-700 font-medium' : 'text-slate-400'}>
+                      <span className={item.overdueTotal > 0 ? 'text-amber-400 font-medium' : 'text-slate-500'}>
                         เกินกำหนด ฿{formatCompactTHB(item.overdueTotal)}
                       </span>
                       {item.over120 > 0 && (
-                        <span className="text-rose-700 font-semibold">
+                        <span className="text-rose-400 font-semibold">
                           &gt;120ว. ฿{formatCompactTHB(item.over120)}
                         </span>
                       )}
@@ -842,18 +842,18 @@ export function ReceivablesDashboard({
         </div>
 
         {/* Right: Spotlight (Top Customers / Critical Over 120d / Partial Payments) */}
-        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
-            <h2 className="text-sm font-semibold text-slate-900">จุดโฟกัสและกลุ่มเสี่ยงสำคัญ</h2>
+        <div className="lg:col-span-6 bg-slate-900 rounded-xl border border-slate-800 p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-800">
+            <h2 className="text-sm font-semibold text-slate-100">จุดโฟกัสและกลุ่มเสี่ยงสำคัญ</h2>
 
-            <div className="inline-flex p-0.5 bg-slate-100 rounded-lg border border-slate-200/80 overflow-x-auto max-w-full">
+            <div className="inline-flex p-0.5 bg-slate-950 rounded-lg border border-slate-800 overflow-x-auto max-w-full">
               <button
                 type="button"
                 onClick={() => setSpotlightTab('top_customers')}
                 className={`min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   spotlightTab === 'top_customers'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-slate-800 text-slate-100 shadow-xs'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 Top 10 ลูกหนี้
@@ -863,8 +863,8 @@ export function ReceivablesDashboard({
                 onClick={() => setSpotlightTab('critical_over120')}
                 className={`min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   spotlightTab === 'critical_over120'
-                    ? 'bg-white text-rose-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-slate-800 text-rose-400 shadow-xs'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 เกิน 120 วันสูงสุด
@@ -874,8 +874,8 @@ export function ReceivablesDashboard({
                 onClick={() => setSpotlightTab('partial_paid')}
                 className={`min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   spotlightTab === 'partial_paid'
-                    ? 'bg-white text-emerald-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-slate-800 text-emerald-400 shadow-xs'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 ชำระบางส่วน ({analytics.partialPaidCount})
@@ -883,7 +883,7 @@ export function ReceivablesDashboard({
             </div>
           </div>
 
-          <div className="mt-3 divide-y divide-slate-100 max-h-[420px] overflow-y-auto pr-1">
+          <div className="mt-3 divide-y divide-slate-800/80 max-h-[420px] overflow-y-auto pr-1">
             {spotlightTab === 'top_customers' &&
               analytics.topCustomers.map((cust, idx) => (
                 <button
@@ -893,24 +893,24 @@ export function ReceivablesDashboard({
                     setSearchQuery(cust.name);
                     setPage(1);
                   }}
-                  className="w-full text-left py-2.5 px-2 -mx-1 rounded-lg hover:bg-slate-50 transition-colors flex items-center justify-between gap-3"
+                  className="w-full text-left py-2.5 px-2 -mx-1 rounded-lg hover:bg-slate-800/60 transition-colors flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0 flex items-start gap-2.5">
-                    <span className="text-xs font-mono-nums text-slate-400 w-5 shrink-0 pt-0.5">
+                    <span className="text-xs font-mono-nums text-slate-500 w-5 shrink-0 pt-0.5">
                       {idx + 1}.
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-medium text-slate-900 truncate">
+                      <div className="text-xs sm:text-sm font-medium text-slate-100 truncate">
                         {cust.name}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2">
+                      <div className="mt-0.5 text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2">
                         <span className="tabular-nums">{cust.count} บิล</span>
-                        <span className="text-slate-300" aria-hidden="true">·</span>
+                        <span className="text-slate-600" aria-hidden="true">·</span>
                         <span>{cust.zone}</span>
                         {cust.over120 > 0 && (
                           <>
-                            <span className="text-slate-300" aria-hidden="true">·</span>
-                            <span className="text-rose-700 font-mono-nums">
+                            <span className="text-slate-600" aria-hidden="true">·</span>
+                            <span className="text-rose-400 font-mono-nums">
                               เกิน 120ว. ฿{formatCompactTHB(cust.over120)}
                             </span>
                           </>
@@ -919,11 +919,11 @@ export function ReceivablesDashboard({
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-xs sm:text-sm font-bold text-slate-900 font-mono-nums">
+                    <div className="text-xs sm:text-sm font-bold text-slate-100 font-mono-nums">
                       ฿{formatTHB(cust.outstanding)}
                     </div>
                     {cust.overdue > 0 && (
-                      <div className="text-[11px] text-amber-700 font-mono-nums">
+                      <div className="text-[11px] text-amber-400 font-mono-nums">
                         เกินกำหนด ฿{formatCompactTHB(cust.overdue)}
                       </div>
                     )}
@@ -937,30 +937,30 @@ export function ReceivablesDashboard({
                   key={row.id}
                   type="button"
                   onClick={() => setSelectedRecord(row)}
-                  className="w-full text-left py-2.5 px-2 -mx-1 rounded-lg hover:bg-rose-50/50 transition-colors flex items-center justify-between gap-3"
+                  className="w-full text-left py-2.5 px-2 -mx-1 rounded-lg hover:bg-rose-950/40 transition-colors flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0 flex items-start gap-2.5">
-                    <span className="text-xs font-mono-nums text-rose-500 font-semibold w-5 shrink-0 pt-0.5">
+                    <span className="text-xs font-mono-nums text-rose-400 font-semibold w-5 shrink-0 pt-0.5">
                       {idx + 1}.
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-medium text-slate-900 truncate">
+                      <div className="text-xs sm:text-sm font-medium text-slate-100 truncate">
                         {row.customerName}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500 font-mono-nums flex flex-wrap items-center gap-x-2">
-                        <span className="text-slate-700">{row.invoiceNo}</span>
-                        <span className="text-slate-300" aria-hidden="true">·</span>
+                      <div className="mt-0.5 text-[11px] text-slate-400 font-mono-nums flex flex-wrap items-center gap-x-2">
+                        <span className="text-slate-300">{row.invoiceNo}</span>
+                        <span className="text-slate-600" aria-hidden="true">·</span>
                         <span>{row.dateDisplay}</span>
-                        <span className="text-slate-300" aria-hidden="true">·</span>
+                        <span className="text-slate-600" aria-hidden="true">·</span>
                         <span className="font-sans">{row.zoneGroup}</span>
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-xs sm:text-sm font-bold text-rose-700 font-mono-nums">
+                    <div className="text-xs sm:text-sm font-bold text-rose-400 font-mono-nums">
                       ฿{formatTHB(row.bucketOver120)}
                     </div>
-                    <div className="text-[11px] text-slate-400">เกิน 120 วัน</div>
+                    <div className="text-[11px] text-slate-500">เกิน 120 วัน</div>
                   </div>
                 </button>
               ))}
@@ -971,25 +971,25 @@ export function ReceivablesDashboard({
                   key={row.id}
                   type="button"
                   onClick={() => setSelectedRecord(row)}
-                  className="w-full text-left py-2.5 px-2 -mx-1 rounded-lg hover:bg-emerald-50/40 transition-colors flex items-center justify-between gap-3"
+                  className="w-full text-left py-2.5 px-2 -mx-1 rounded-lg hover:bg-emerald-950/35 transition-colors flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs sm:text-sm font-medium text-slate-900 truncate">
+                    <div className="text-xs sm:text-sm font-medium text-slate-100 truncate">
                       {row.customerName}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-500 font-mono-nums flex flex-wrap items-center gap-x-2">
+                    <div className="mt-0.5 text-[11px] text-slate-400 font-mono-nums flex flex-wrap items-center gap-x-2">
                       <span>{row.invoiceNo}</span>
-                      <span className="text-slate-300" aria-hidden="true">·</span>
+                      <span className="text-slate-600" aria-hidden="true">·</span>
                       <span>ยอดบิล ฿{formatTHB(row.invoiceAmount)}</span>
-                      <span className="text-slate-300" aria-hidden="true">·</span>
+                      <span className="text-slate-600" aria-hidden="true">·</span>
                       <span className="font-sans">{row.zoneGroup}</span>
                     </div>
                   </div>
                   <div className="text-right shrink-0 font-mono-nums">
-                    <div className="text-xs sm:text-sm font-bold text-slate-900">
+                    <div className="text-xs sm:text-sm font-bold text-slate-100">
                       คงค้าง ฿{formatTHB(row.outstandingAmount)}
                     </div>
-                    <div className="text-[11px] text-emerald-700">
+                    <div className="text-[11px] text-emerald-400">
                       จ่ายแล้ว ฿{formatTHB(row.paidAmount)}
                     </div>
                   </div>
@@ -1000,19 +1000,19 @@ export function ReceivablesDashboard({
       </div>
 
       {/* Detailed Ledger */}
-      <div className="bg-white rounded-xl border border-slate-200">
-        <div className="p-4 sm:p-5 border-b border-slate-100 space-y-3">
+      <div className="bg-slate-900 rounded-xl border border-slate-800">
+        <div className="p-4 sm:p-5 border-b border-slate-800 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-100">
                 รายละเอียดใบแจ้งหนี้ลูกหนี้คงค้าง
               </h2>
-              <p className="text-xs text-slate-500 font-mono-nums">
+              <p className="text-xs text-slate-400 font-mono-nums">
                 แสดง {filteredRecords.length} จาก {records.length} รายการ
-                <span className="mx-1.5 text-slate-300" aria-hidden="true">·</span>
-                ยอดค้างรวม <span className="font-semibold text-slate-800">฿{formatTHB(filteredTotals.outstanding)}</span>
-                <span className="mx-1.5 text-slate-300" aria-hidden="true">·</span>
-                เกินกำหนด <span className="font-semibold text-amber-700">฿{formatTHB(filteredTotals.overdue)}</span>
+                <span className="mx-1.5 text-slate-600" aria-hidden="true">·</span>
+                ยอดค้างรวม <span className="font-semibold text-slate-200">฿{formatTHB(filteredTotals.outstanding)}</span>
+                <span className="mx-1.5 text-slate-600" aria-hidden="true">·</span>
+                เกินกำหนด <span className="font-semibold text-amber-400">฿{formatTHB(filteredTotals.overdue)}</span>
               </p>
             </div>
 
@@ -1020,7 +1020,7 @@ export function ReceivablesDashboard({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="self-start sm:self-auto min-h-[36px] px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors"
+                className="self-start sm:self-auto min-h-[36px] px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-slate-100 rounded-lg border border-slate-700 hover:bg-slate-800 transition-colors"
               >
                 ล้างตัวกรองทั้งหมด
               </button>
@@ -1029,7 +1029,7 @@ export function ReceivablesDashboard({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             <div className="relative lg:col-span-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
@@ -1039,7 +1039,7 @@ export function ReceivablesDashboard({
                 }}
                 placeholder="ค้นหา INV / รพ. / ผู้รับผิดชอบ..."
                 aria-label="ค้นหารายการลูกหนี้"
-                className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15"
+                className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
               />
             </div>
 
@@ -1050,7 +1050,7 @@ export function ReceivablesDashboard({
                 setPage(1);
               }}
               aria-label="กรองตามช่วงอายุหนี้"
-              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15"
+              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               <option value="all">อายุหนี้: ทั้งหมด</option>
               <option value="overdue_any">เฉพาะที่เกินกำหนดทั้งหมด</option>
@@ -1068,7 +1068,7 @@ export function ReceivablesDashboard({
                 setPage(1);
               }}
               aria-label="กรองตามเขต"
-              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15"
+              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               <option value="all">เขต / ทีม: ทั้งหมด</option>
               {analytics.byZone.map((z) => (
@@ -1085,7 +1085,7 @@ export function ReceivablesDashboard({
                 setPage(1);
               }}
               aria-label="กรองตามผู้รับผิดชอบ"
-              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15"
+              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               <option value="all">ผู้รับผิดชอบ: ทั้งหมด</option>
               {analytics.byOwner.map((o) => (
@@ -1102,7 +1102,7 @@ export function ReceivablesDashboard({
                 setPage(1);
               }}
               aria-label="เรียงลำดับ"
-              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/15"
+              className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               <option value="outstanding_desc">เรียง: ยอดค้างจ่ายมากสุด</option>
               <option value="over120_desc">เรียง: เสี่ยงสูงสุด (&gt;120 วันก่อน)</option>
@@ -1113,7 +1113,7 @@ export function ReceivablesDashboard({
         </div>
 
         {filteredRecords.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
+          <div className="p-8 text-center text-sm text-slate-400">
             ไม่พบรายการลูกหนี้ที่ตรงกับเงื่อนไขการค้นหา
           </div>
         ) : (
@@ -1122,7 +1122,7 @@ export function ReceivablesDashboard({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
+                  <tr className="border-b border-slate-800 bg-slate-950/50 text-[11px] font-semibold text-slate-400">
                     <th className="py-3 px-4 whitespace-nowrap">ว.ด.ป.</th>
                     <th className="py-3 px-3 whitespace-nowrap">INV.No.</th>
                     <th className="py-3 px-3">รพ./บจก.</th>
@@ -1133,7 +1133,7 @@ export function ReceivablesDashboard({
                     <th className="py-3 px-4 whitespace-nowrap">เขต / ทีม</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
+                <tbody className="divide-y divide-slate-800/80 text-xs">
                   {visibleRecords.map((row) => {
                     const bm = AGING_BUCKET_META[row.primaryBucket];
                     const BucketIcon = getBucketIcon(row.primaryBucket);
@@ -1141,32 +1141,32 @@ export function ReceivablesDashboard({
                       <tr
                         key={row.id}
                         onClick={() => setSelectedRecord(row)}
-                        className="hover:bg-slate-50/90 cursor-pointer transition-colors"
+                        className="hover:bg-slate-800/50 cursor-pointer transition-colors"
                       >
-                        <td className="py-3 px-4 font-mono-nums text-slate-600 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono-nums text-slate-300 whitespace-nowrap">
                           <span>{row.dateDisplay}</span>
                           {row.isDateAnomaly && (
                             <span
                               title="รูปแบบวันที่ในชีตต้นฉบับไม่ตรงมาตรฐาน"
-                              className="ml-1 text-amber-600"
+                              className="ml-1 text-amber-400"
                             >
                               *
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-3 font-mono-nums font-medium text-slate-900 whitespace-nowrap">
+                        <td className="py-3 px-3 font-mono-nums font-medium text-slate-100 whitespace-nowrap">
                           {row.invoiceNo}
                         </td>
-                        <td className="py-3 px-3 text-slate-900 max-w-[260px] truncate" title={row.customerName}>
+                        <td className="py-3 px-3 text-slate-100 max-w-[260px] truncate" title={row.customerName}>
                           {row.customerName}
                         </td>
-                        <td className="py-3 px-3 text-right font-mono-nums text-slate-500 whitespace-nowrap">
+                        <td className="py-3 px-3 text-right font-mono-nums text-slate-400 whitespace-nowrap">
                           ฿{formatTHB(row.invoiceAmount)}
                         </td>
-                        <td className="py-3 px-3 text-right font-mono-nums font-semibold text-slate-900 whitespace-nowrap">
+                        <td className="py-3 px-3 text-right font-mono-nums font-semibold text-slate-100 whitespace-nowrap">
                           <div>฿{formatTHB(row.outstandingAmount)}</div>
                           {row.paidAmount > 0.01 && (
-                            <div className="text-[10px] font-normal text-emerald-700">
+                            <div className="text-[10px] font-normal text-emerald-400">
                               จ่ายแล้ว ฿{formatCompactTHB(row.paidAmount)}
                             </div>
                           )}
@@ -1177,10 +1177,10 @@ export function ReceivablesDashboard({
                             <span>{bm.shortLabel}</span>
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-slate-700 whitespace-nowrap">
+                        <td className="py-3 px-3 text-slate-300 whitespace-nowrap">
                           {row.ownerName}
                         </td>
-                        <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+                        <td className="py-3 px-4 text-slate-400 whitespace-nowrap">
                           {row.zoneGroup}
                         </td>
                       </tr>
@@ -1191,7 +1191,7 @@ export function ReceivablesDashboard({
             </div>
 
             {/* Mobile Touch List */}
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-slate-800/80">
               {visibleRecords.map((row) => {
                 const bm = AGING_BUCKET_META[row.primaryBucket];
                 const BucketIcon = getBucketIcon(row.primaryBucket);
@@ -1200,19 +1200,19 @@ export function ReceivablesDashboard({
                     key={row.id}
                     type="button"
                     onClick={() => setSelectedRecord(row)}
-                    className="w-full text-left px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-3 hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                    className="w-full text-left px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-3 hover:bg-slate-800/50 active:bg-slate-800 transition-colors"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-900 truncate">
+                        <span className="text-sm font-semibold text-slate-100 truncate">
                           {row.customerName}
                         </span>
-                        <span className="text-sm font-bold text-slate-900 font-mono-nums shrink-0">
+                        <span className="text-sm font-bold text-slate-100 font-mono-nums shrink-0">
                           ฿{formatTHB(row.outstandingAmount)}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
-                        <span className="font-mono-nums text-slate-700">{row.invoiceNo}</span>
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-400">
+                        <span className="font-mono-nums text-slate-300">{row.invoiceNo}</span>
                         <span aria-hidden="true">·</span>
                         <span className="font-mono-nums">{row.dateDisplay}</span>
                         <span aria-hidden="true">·</span>
@@ -1223,12 +1223,12 @@ export function ReceivablesDashboard({
                           <BucketIcon className="w-3.5 h-3.5 shrink-0" />
                           <span>{bm.shortLabel}</span>
                         </span>
-                        <span className="text-[11px] text-slate-400 truncate max-w-[140px]">
+                        <span className="text-[11px] text-slate-500 truncate max-w-[140px]">
                           {row.ownerName}
                         </span>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
                   </button>
                 );
               })}
@@ -1236,7 +1236,7 @@ export function ReceivablesDashboard({
 
             {/* Pagination Bar */}
             {filteredRecords.length > PAGE_SIZE && (
-              <div className="px-4 py-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs text-slate-600">
+              <div className="px-4 py-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs text-slate-400">
                 <div className="font-mono-nums">
                   {showAllRows
                     ? `แสดงทั้งหมด ${filteredRecords.length} รายการ`
@@ -1249,7 +1249,7 @@ export function ReceivablesDashboard({
                   <button
                     type="button"
                     onClick={() => setShowAllRows((v) => !v)}
-                    className="min-h-[36px] px-3 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium text-slate-700"
+                    className="min-h-[36px] px-3 py-1 rounded-lg border border-slate-700 hover:bg-slate-800 font-medium text-slate-200"
                   >
                     {showAllRows ? 'แบ่งหน้า (25/หน้า)' : 'แสดงทั้งหมด'}
                   </button>
@@ -1260,7 +1260,7 @@ export function ReceivablesDashboard({
                         disabled={safePage <= 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
                         aria-label="หน้าก่อนหน้า"
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40"
+                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
@@ -1269,7 +1269,7 @@ export function ReceivablesDashboard({
                         disabled={safePage >= totalPages}
                         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                         aria-label="หน้าถัดไป"
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40"
+                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
@@ -1284,32 +1284,32 @@ export function ReceivablesDashboard({
 
       {/* Sheet Reconciliation Footer Notes */}
       {meta && meta.reportedOutstandingTotal !== undefined && (
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-            <Building2 className="w-4 h-4 text-slate-500" />
+        <div className="bg-slate-900 rounded-xl border border-slate-800 p-4 sm:p-5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+            <Building2 className="w-4 h-4 text-slate-400" />
             <span>สรุปยอดกระทบยอดท้ายตาราง (Reconciliation)</span>
           </div>
           <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-lg bg-slate-50 p-3">
-              <div className="text-slate-500">ยอดค้างจ่ายรวมในตาราง</div>
-              <div className="mt-1 text-sm font-bold text-slate-900 font-mono-nums">
+            <div className="rounded-lg bg-slate-950/70 border border-slate-800/80 p-3">
+              <div className="text-slate-400">ยอดค้างจ่ายรวมในตาราง</div>
+              <div className="mt-1 text-sm font-bold text-slate-100 font-mono-nums">
                 ฿{formatTHB(meta.reportedOutstandingTotal)}
               </div>
               {meta.diffAmount !== undefined && (
-                <div className="mt-0.5 text-[11px] text-emerald-700 font-mono-nums">
+                <div className="mt-0.5 text-[11px] text-emerald-400 font-mono-nums">
                   ผลต่าง (Diff): ฿{formatTHB(meta.diffAmount)}
                 </div>
               )}
             </div>
 
             {meta.adjustments.map((adj, idx) => (
-              <div key={`${adj.label}-${idx}`} className="rounded-lg bg-slate-50 p-3">
-                <div className="text-slate-500 truncate" title={adj.label}>
+              <div key={`${adj.label}-${idx}`} className="rounded-lg bg-slate-950/70 border border-slate-800/80 p-3">
+                <div className="text-slate-400 truncate" title={adj.label}>
                   {adj.label}
                 </div>
                 <div
                   className={`mt-1 text-sm font-bold font-mono-nums ${
-                    adj.amount < 0 ? 'text-rose-700' : 'text-slate-900'
+                    adj.amount < 0 ? 'text-rose-400' : 'text-slate-100'
                   }`}
                 >
                   {adj.amount >= 0 ? '+' : ''}฿{formatTHB(adj.amount)}
@@ -1318,9 +1318,9 @@ export function ReceivablesDashboard({
             ))}
 
             {meta.adjustedTotal !== undefined && (
-              <div className="rounded-lg bg-teal-50/70 border border-teal-200 p-3">
-                <div className="text-teal-800 font-medium">ยอดสุทธิรวมตามรายงาน</div>
-                <div className="mt-1 text-sm font-bold text-teal-900 font-mono-nums">
+              <div className="rounded-lg bg-teal-950/50 border border-teal-800/70 p-3">
+                <div className="text-teal-300 font-medium">ยอดสุทธิรวมตามรายงาน</div>
+                <div className="mt-1 text-sm font-bold text-teal-200 font-mono-nums">
                   ฿{formatTHB(meta.adjustedTotal)}
                 </div>
               </div>
@@ -1332,31 +1332,31 @@ export function ReceivablesDashboard({
       {/* Invoice Detail Modal / Mobile Bottom Sheet */}
       {selectedRecord && (
         <div
-          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-900/50 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/75 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ar-detail-title"
           onClick={() => setSelectedRecord(null)}
         >
           <div
-            className="w-full md:max-w-lg bg-white rounded-t-3xl md:rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto"
+            className="w-full md:max-w-lg bg-slate-900 rounded-t-3xl md:rounded-xl border border-slate-800 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4 md:hidden" />
+            <div className="w-10 h-1.5 bg-slate-700 rounded-full mx-auto mb-4 md:hidden" />
 
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
               <div className="min-w-0">
-                <h3 id="ar-detail-title" className="text-base font-semibold text-slate-900">
+                <h3 id="ar-detail-title" className="text-base font-semibold text-slate-100">
                   {selectedRecord.customerName}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500 font-mono-nums">
+                <p className="mt-0.5 text-xs text-slate-400 font-mono-nums">
                   {selectedRecord.invoiceNo} · วันที่ {selectedRecord.dateDisplay} · {selectedRecord.zoneGroup} ({selectedRecord.ownerName})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                className="min-h-[44px] min-w-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                className="min-h-[44px] min-w-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800"
                 aria-label="ปิด"
               >
                 <X className="w-5 h-5" />
@@ -1365,20 +1365,20 @@ export function ReceivablesDashboard({
 
             <div className="mt-4 space-y-4">
               {selectedRecord.isDateAnomaly && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+                <div className="rounded-lg border border-amber-800/70 bg-amber-950/50 px-3 py-2 text-xs text-amber-200">
                   หมายเหตุข้อมูล: ช่องวันที่ในตารางต้นฉบับระบุเป็น &quot;{selectedRecord.dateDisplay}&quot; (แถวที่ {selectedRecord.rowNumber})
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg bg-slate-50 p-3">
-                  <div className="text-[11px] text-slate-500">ยอดเงินค่าสินค้า</div>
-                  <div className="mt-1 text-base font-semibold text-slate-800 font-mono-nums">
+                <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
+                  <div className="text-[11px] text-slate-400">ยอดเงินค่าสินค้า</div>
+                  <div className="mt-1 text-base font-semibold text-slate-200 font-mono-nums">
                     ฿{formatTHB(selectedRecord.invoiceAmount)}
                   </div>
                 </div>
-                <div className="rounded-lg bg-slate-900 text-white p-3">
-                  <div className="text-[11px] text-slate-300">ยอดเงินที่ค้างจ่าย</div>
+                <div className="rounded-lg bg-teal-950/50 border border-teal-800/70 text-teal-100 p-3">
+                  <div className="text-[11px] text-teal-300">ยอดเงินที่ค้างจ่าย</div>
                   <div className="mt-1 text-base font-bold font-mono-nums">
                     ฿{formatTHB(selectedRecord.outstandingAmount)}
                   </div>
@@ -1386,15 +1386,15 @@ export function ReceivablesDashboard({
               </div>
 
               {selectedRecord.paidAmount > 0.01 && (
-                <div className="rounded-lg bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs text-emerald-900 flex items-center justify-between font-mono-nums">
+                <div className="rounded-lg bg-emerald-950/50 border border-emerald-800/70 px-3 py-2 text-xs text-emerald-300 flex items-center justify-between font-mono-nums">
                   <span>ชำระเข้ามาแล้วบางส่วน</span>
                   <span className="font-semibold">฿{formatTHB(selectedRecord.paidAmount)}</span>
                 </div>
               )}
 
               <div>
-                <h4 className="text-xs font-semibold text-slate-700 mb-2">รายละเอียดแยกตามช่วงอายุหนี้</h4>
-                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                <h4 className="text-xs font-semibold text-slate-300 mb-2">รายละเอียดแยกตามช่วงอายุหนี้</h4>
+                <div className="divide-y divide-slate-800 rounded-lg border border-slate-800 bg-slate-950/40">
                   {(
                     [
                       { key: 'notDue', val: selectedRecord.notDueAmount },
@@ -1407,12 +1407,12 @@ export function ReceivablesDashboard({
                     const m = AGING_BUCKET_META[key];
                     return (
                       <div key={key} className="px-3.5 py-2.5 flex items-center justify-between text-xs">
-                        <span className={val > 0 ? `font-medium ${m.textClass}` : 'text-slate-400'}>
+                        <span className={val > 0 ? `font-medium ${m.textClass}` : 'text-slate-500'}>
                           {m.label}
                         </span>
                         <span
                           className={`font-mono-nums ${
-                            val > 0 ? 'font-semibold text-slate-900' : 'text-slate-300'
+                            val > 0 ? 'font-semibold text-slate-100' : 'text-slate-600'
                           }`}
                         >
                           ฿{formatTHB(val)}
@@ -1428,7 +1428,7 @@ export function ReceivablesDashboard({
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                className="w-full min-h-[44px] px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors"
+                className="w-full min-h-[44px] px-4 py-2 text-sm font-medium text-slate-200 bg-slate-800 rounded-xl hover:bg-slate-700 transition-colors"
               >
                 ปิดหน้าต่าง
               </button>
