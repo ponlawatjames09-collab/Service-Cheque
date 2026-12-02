@@ -278,7 +278,7 @@ export default function App() {
             onClick={() => setActiveTab('overview')}
             className="text-base sm:text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0"
           >
-            Service Cheque
+            Service Cheques
           </button>
 
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-slate-400" aria-label="เมนูหลัก">
