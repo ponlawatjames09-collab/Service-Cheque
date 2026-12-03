@@ -60,3 +60,108 @@ export async function fetchServiceBillingDataset(): Promise<ServiceBillingDatase
     records,
   };
 }
+
+export interface UpdateServiceBillingContactInput {
+  monthTab: string;
+  rowNumber: number;
+  contractNo: string;
+  billingOfficer: string;
+  phone: string;
+  adminToken: string;
+}
+
+export class ServiceBillingAuthError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ServiceBillingAuthError';
+  }
+}
+
+export async function verifyServiceBillingAdminPin(
+  pin: string
+): Promise<{ token: string; expiresAt: number }> {
+  const res = await fetch('/api/service-billing', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'verify_pin',
+      pin,
+    }),
+  });
+
+  const data = (await res.json().catch(() => null)) as {
+    ok?: boolean;
+    token?: string;
+    expiresAt?: number;
+    message?: string;
+  } | null;
+
+  if (!res.ok || !data?.ok || !data.token) {
+    throw new Error(data?.message || 'รหัส PIN ไม่ถูกต้อง');
+  }
+
+  return {
+    token: data.token,
+    expiresAt: data.expiresAt ?? Date.now() + 8 * 60 * 60 * 1000,
+  };
+}
+
+export async function updateServiceBillingContactFields(
+  input: UpdateServiceBillingContactInput
+): Promise<{
+  contractNo: string;
+  billingOfficer: string;
+  phone: string;
+  updatedRange: string;
+  syncedToSheet: boolean;
+  message: string;
+}> {
+  const res = await fetch('/api/service-billing', {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${input.adminToken}`,
+    },
+    body: JSON.stringify({
+      sheetId: SERVICE_BILLING_SHEET_ID,
+      monthTab: input.monthTab,
+      rowNumber: input.rowNumber,
+      contractNo: input.contractNo,
+      billingOfficer: input.billingOfficer,
+      phone: input.phone,
+    }),
+  });
+
+  const data = (await res.json().catch(() => null)) as {
+    ok?: boolean;
+    authExpired?: boolean;
+    message?: string;
+    contractNo?: string;
+    billingOfficer?: string;
+    phone?: string;
+    updatedRange?: string;
+    syncedToSheet?: boolean;
+  } | null;
+
+  if (!res.ok || !data?.ok) {
+    const msg = data?.message || 'ไม่สามารถบันทึกข้อมูลได้';
+    if (res.status === 401 || data?.authExpired) {
+      throw new ServiceBillingAuthError(msg);
+    }
+    throw new Error(msg);
+  }
+
+  const updatedRange =
+    data.updatedRange ?? `${input.monthTab}!AT${input.rowNumber}:AV${input.rowNumber}`;
+
+  return {
+    contractNo: data.contractNo ?? input.contractNo.trim(),
+    billingOfficer: data.billingOfficer ?? input.billingOfficer.trim(),
+    phone: data.phone ?? input.phone.trim(),
+    updatedRange,
+    syncedToSheet: Boolean(data.syncedToSheet),
+    message:
+      data.message || `บันทึกข้อมูล (${updatedRange}) เรียบร้อยแล้ว`,
+  };
+}
+

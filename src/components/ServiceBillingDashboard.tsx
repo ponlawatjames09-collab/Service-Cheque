@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   CalendarDays,
@@ -7,12 +7,23 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
+  KeyRound,
+  Lock,
+  LockOpen,
   Minus,
+  Pencil,
   Receipt,
   RefreshCw,
+  Save,
   Search,
   X,
 } from 'lucide-react';
+import { ConfirmMutationModal } from './ConfirmMutationModal';
+import {
+  ServiceBillingAuthError,
+  updateServiceBillingContactFields,
+  verifyServiceBillingAdminPin,
+} from '../lib/serviceBillingApi';
 import { formatTHB } from '../types/receivable';
 import {
   BillingStatusType,
@@ -26,9 +37,11 @@ interface ServiceBillingDashboardProps {
   dataset: ServiceBillingDataset | null;
   isLoading: boolean;
   onRefresh: () => Promise<void>;
+  onRecordUpdated: (updated: ServiceBillingRecord) => void;
+  onNotify: (type: 'success' | 'warning' | 'error', message: string) => void;
 }
 
-type BillingFilter = 'all' | BillingStatusType;
+type BillingFilter = 'active_billing' | 'all' | BillingStatusType;
 type SpecialFilter = 'all' | 'has_revenue' | 'unbilled_with_revenue' | 'has_invoice';
 type SortMode = 'month_desc' | 'revenue_desc' | 'hospital_asc';
 
@@ -61,6 +74,8 @@ export function ServiceBillingDashboard({
   dataset,
   isLoading,
   onRefresh,
+  onRecordUpdated,
+  onNotify,
 }: ServiceBillingDashboardProps) {
   const records = dataset?.records ?? [];
   const months = dataset?.months ?? [];
@@ -69,10 +84,25 @@ export function ServiceBillingDashboard({
   const [selectedMonth, setSelectedMonth] = useState<string>(currentMonthTab);
   const [hasManualMonthChange, setHasManualMonthChange] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [billingFilter, setBillingFilter] = useState<BillingFilter>('all');
+  const [billingFilter, setBillingFilter] = useState<BillingFilter>('active_billing');
   const [specialFilter, setSpecialFilter] = useState<SpecialFilter>('all');
   const [sortMode, setSortMode] = useState<SortMode>('month_desc');
   const [selectedRecord, setSelectedRecord] = useState<ServiceBillingRecord | null>(null);
+
+  // Edit form state for AT, AU, AV
+  const [editContractNo, setEditContractNo] = useState('');
+  const [editBillingOfficer, setEditBillingOfficer] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editError, setEditError] = useState<string | null>(null);
+  const [isConfirmSaveOpen, setIsConfirmSaveOpen] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
+  // System Admin PIN session state (held strictly in JS memory, never localStorage/sessionStorage)
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState<string | null>(null);
+  const [isVerifyingPin, setIsVerifyingPin] = useState(false);
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
 
   const [page, setPage] = useState(1);
   const [showAllRows, setShowAllRows] = useState(false);
@@ -85,10 +115,119 @@ export function ServiceBillingDashboard({
     }
   }, [months, currentMonthTab, hasManualMonthChange]);
 
+  const openRecordEditor = (row: ServiceBillingRecord) => {
+    setSelectedRecord(row);
+    setEditContractNo(row.contractNo);
+    setEditBillingOfficer(row.billingOfficer);
+    setEditPhone(row.phone);
+    setEditError(null);
+    setPinError(null);
+    setPinInput('');
+    setIsConfirmSaveOpen(false);
+  };
+
+  const closeRecordEditor = () => {
+    if (isSavingEdit || isVerifyingPin) return;
+    setSelectedRecord(null);
+    setEditError(null);
+    setPinError(null);
+    setPinInput('');
+    setIsConfirmSaveOpen(false);
+  };
+
   const handleSelectMonth = (monthTab: string) => {
     setHasManualMonthChange(true);
     setSelectedMonth(monthTab);
     setPage(1);
+  };
+
+  const handleVerifyPinSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const cleaned = pinInput.trim();
+    if (!cleaned) {
+      setPinError('กรุณากรอกรหัส PIN');
+      return;
+    }
+
+    setIsVerifyingPin(true);
+    setPinError(null);
+    setEditError(null);
+    try {
+      const result = await verifyServiceBillingAdminPin(cleaned);
+      setAdminToken(result.token);
+      setPinInput('');
+      setIsPinModalOpen(false);
+      onNotify('success', 'ยืนยันรหัส PIN ผู้ดูแลระบบสำเร็จ พร้อมแก้ไขข้อมูลแล้ว');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'รหัส PIN ไม่ถูกต้อง';
+      setPinError(msg);
+    } finally {
+      setIsVerifyingPin(false);
+    }
+  };
+
+  const handleLockAdmin = () => {
+    setAdminToken(null);
+    setPinInput('');
+    setPinError(null);
+    onNotify('warning', 'ล็อกสิทธิ์การแก้ไขเรียบร้อยแล้ว');
+  };
+
+  const hasPendingFieldChanges = useMemo(() => {
+    if (!selectedRecord) return false;
+    return (
+      editContractNo.trim() !== selectedRecord.contractNo ||
+      editBillingOfficer.trim() !== selectedRecord.billingOfficer ||
+      editPhone.trim() !== selectedRecord.phone
+    );
+  }, [selectedRecord, editContractNo, editBillingOfficer, editPhone]);
+
+  const handleRequestSave = () => {
+    if (!selectedRecord) return;
+    if (!adminToken) {
+      setPinError('กรุณากรอกรหัส PIN ผู้ดูแลระบบเพื่อปลดล็อกการแก้ไขก่อน');
+      return;
+    }
+    setEditError(null);
+    setIsConfirmSaveOpen(true);
+  };
+
+  const handleConfirmSaveToSheet = async () => {
+    if (!selectedRecord || !adminToken) return;
+
+    setIsSavingEdit(true);
+    setEditError(null);
+    try {
+      const result = await updateServiceBillingContactFields({
+        monthTab: selectedRecord.monthTab,
+        rowNumber: selectedRecord.rowNumber,
+        contractNo: editContractNo.trim(),
+        billingOfficer: editBillingOfficer.trim(),
+        phone: editPhone.trim(),
+        adminToken,
+      });
+
+      const updatedRecord: ServiceBillingRecord = {
+        ...selectedRecord,
+        contractNo: result.contractNo,
+        billingOfficer: result.billingOfficer,
+        phone: result.phone,
+      };
+      onRecordUpdated(updatedRecord);
+      setIsConfirmSaveOpen(false);
+      setSelectedRecord(null);
+      onNotify(result.syncedToSheet ? 'success' : 'warning', result.message);
+    } catch (err) {
+      setIsConfirmSaveOpen(false);
+      if (err instanceof ServiceBillingAuthError) {
+        setAdminToken(null);
+      }
+      const msg = err instanceof Error ? err.message : 'บันทึกข้อมูลไม่สำเร็จ';
+      setEditError(msg);
+      onNotify('error', msg);
+    } finally {
+      setIsSavingEdit(false);
+    }
   };
 
   const monthlySummaries = useMemo(() => {
@@ -99,6 +238,7 @@ export function ServiceBillingDashboard({
         monthLabelTh: string;
         monthOrder: number;
         totalJobs: number;
+        activeBillingJobs: number;
         revenueTotal: number;
         revenueJobs: number;
         billedCount: number;
@@ -116,6 +256,7 @@ export function ServiceBillingDashboard({
         monthLabelTh: m.monthLabelTh,
         monthOrder: m.monthOrder,
         totalJobs: 0,
+        activeBillingJobs: 0,
         revenueTotal: 0,
         revenueJobs: 0,
         billedCount: 0,
@@ -133,6 +274,7 @@ export function ServiceBillingDashboard({
         monthLabelTh: r.monthLabelTh,
         monthOrder: r.monthOrder,
         totalJobs: 0,
+        activeBillingJobs: 0,
         revenueTotal: 0,
         revenueJobs: 0,
         billedCount: 0,
@@ -146,9 +288,11 @@ export function ServiceBillingDashboard({
       cur.revenueTotal += r.revenue;
       if (r.revenue > 0) cur.revenueJobs += 1;
       if (r.billingStatus === 'วางบิลเรียบร้อยแล้ว') {
+        cur.activeBillingJobs += 1;
         cur.billedCount += 1;
         cur.billedRevenue += r.revenue;
       } else if (r.billingStatus === 'ยังไม่ได้วางบิล') {
+        cur.activeBillingJobs += 1;
         cur.unbilledCount += 1;
         cur.unbilledRevenue += r.revenue;
       } else {
@@ -170,6 +314,7 @@ export function ServiceBillingDashboard({
 
   const scopeMetrics = useMemo(() => {
     let totalJobs = 0;
+    let activeBillingJobs = 0;
     let totalRevenue = 0;
     let revenueJobs = 0;
     let billedCount = 0;
@@ -184,9 +329,11 @@ export function ServiceBillingDashboard({
       totalRevenue += r.revenue;
       if (r.revenue > 0) revenueJobs += 1;
       if (r.billingStatus === 'วางบิลเรียบร้อยแล้ว') {
+        activeBillingJobs += 1;
         billedCount += 1;
         billedRevenue += r.revenue;
       } else if (r.billingStatus === 'ยังไม่ได้วางบิล') {
+        activeBillingJobs += 1;
         unbilledCount += 1;
         unbilledRevenue += r.revenue;
       } else {
@@ -197,6 +344,7 @@ export function ServiceBillingDashboard({
 
     return {
       totalJobs,
+      activeBillingJobs,
       totalRevenue,
       revenueJobs,
       billedCount,
@@ -211,7 +359,17 @@ export function ServiceBillingDashboard({
   const filteredRecords = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = scopeRecords.filter((r) => {
-      if (billingFilter !== 'all' && r.billingStatus !== billingFilter) return false;
+      if (billingFilter === 'active_billing') {
+        if (
+          r.billingStatus !== 'วางบิลเรียบร้อยแล้ว' &&
+          r.billingStatus !== 'ยังไม่ได้วางบิล'
+        ) {
+          return false;
+        }
+      } else if (billingFilter !== 'all' && r.billingStatus !== billingFilter) {
+        return false;
+      }
+
       if (specialFilter === 'has_revenue' && r.revenue <= 0) return false;
       if (
         specialFilter === 'unbilled_with_revenue' &&
@@ -222,7 +380,7 @@ export function ServiceBillingDashboard({
       if (specialFilter === 'has_invoice' && !r.invoice.trim()) return false;
 
       if (q) {
-        const hay = `${r.hospitalName} ${r.serialNumber} ${r.invoice} ${r.jobNumber} ${r.engineerName}`.toLowerCase();
+        const hay = `${r.hospitalName} ${r.serialNumber} ${r.invoice} ${r.jobNumber} ${r.engineerName} ${r.contractNo} ${r.billingOfficer} ${r.phone}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -236,7 +394,6 @@ export function ServiceBillingDashboard({
       if (sortMode === 'hospital_asc') {
         return a.hospitalName.localeCompare(b.hospitalName, 'th');
       }
-      // month_desc
       if (b.monthOrder !== a.monthOrder) return b.monthOrder - a.monthOrder;
       return b.rowNumber - a.rowNumber;
     });
@@ -257,12 +414,12 @@ export function ServiceBillingDashboard({
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
-    billingFilter !== 'all' ||
+    billingFilter !== 'active_billing' ||
     specialFilter !== 'all';
 
   const resetFilters = () => {
     setSearchQuery('');
-    setBillingFilter('all');
+    setBillingFilter('active_billing');
     setSpecialFilter('all');
     setPage(1);
   };
@@ -283,6 +440,9 @@ export function ServiceBillingDashboard({
       'Revenue',
       'Billing Status (AE)',
       'Invoice (AS)',
+      'เลขที่สัญญา (AT)',
+      'ชื่อเจ้าหน้าที่วางบิล (AU)',
+      'เบอร์โทร (AV)',
     ];
     const rows = [
       headers.join(','),
@@ -296,6 +456,9 @@ export function ServiceBillingDashboard({
           r.revenue,
           r.billingStatus,
           r.invoice,
+          r.contractNo,
+          r.billingOfficer,
+          r.phone,
         ]
           .map(esc)
           .join(',')
@@ -352,6 +515,30 @@ export function ServiceBillingDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {adminToken ? (
+            <button
+              type="button"
+              onClick={handleLockAdmin}
+              className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-emerald-300 bg-emerald-950/60 border border-emerald-800/70 rounded-lg hover:bg-emerald-900/60 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            >
+              <LockOpen className="w-3.5 h-3.5" />
+              <span>ปลดล็อกแก้ไขแล้ว (คลิกเพื่อล็อก)</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setPinInput('');
+                setPinError(null);
+                setIsPinModalOpen(true);
+              }}
+              className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-amber-300 bg-amber-950/50 border border-amber-800/60 rounded-lg hover:bg-amber-900/50 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>ปลดล็อกแก้ไข (Admin PIN)</span>
+            </button>
+          )}
+
           <a
             href={SERVICE_BILLING_SHEET_URL}
             target="_blank"
@@ -436,12 +623,12 @@ export function ServiceBillingDashboard({
                 className={`min-h-[38px] px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                   active
                     ? 'bg-teal-600 text-white border-teal-500'
-                    : m.totalJobs === 0
+                    : m.activeBillingJobs === 0
                     ? 'bg-slate-950/40 text-slate-500 border-slate-800/80 hover:bg-slate-800/70'
                     : 'bg-slate-950/70 text-slate-200 border-slate-800 hover:bg-slate-800'
                 }`}
               >
-                {m.monthLabelTh} ({m.totalJobs})
+                {m.monthLabelTh} ({m.activeBillingJobs})
               </button>
             );
           })}
@@ -452,13 +639,13 @@ export function ServiceBillingDashboard({
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <div className="bg-slate-900 rounded-xl border border-slate-800 p-4 sm:p-5">
           <div className="text-xs font-medium text-slate-400">
-            จำนวนงาน ({selectedMonth === 'all' ? 'ทุกเดือน' : selectedMonth})
+            งานดำเนินการวางบิล ({selectedMonth === 'all' ? 'ทุกเดือน' : selectedMonth})
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-100 font-mono-nums">
-            {scopeMetrics.totalJobs.toLocaleString('th-TH')} งาน
+            {scopeMetrics.activeBillingJobs.toLocaleString('th-TH')} งาน
           </div>
           <div className="mt-2 text-xs text-slate-400 tabular-nums">
-            งานที่มี Revenue &gt; 0: <span className="font-medium text-slate-200">{scopeMetrics.revenueJobs}</span> งาน
+            จากงานทั้งหมด <span className="font-medium text-slate-200">{scopeMetrics.totalJobs.toLocaleString('th-TH')}</span> งาน
           </div>
         </div>
 
@@ -490,7 +677,7 @@ export function ServiceBillingDashboard({
               type="button"
               onClick={() => {
                 setBillingFilter((prev) =>
-                  prev === 'วางบิลเรียบร้อยแล้ว' ? 'all' : 'วางบิลเรียบร้อยแล้ว'
+                  prev === 'วางบิลเรียบร้อยแล้ว' ? 'active_billing' : 'วางบิลเรียบร้อยแล้ว'
                 );
                 setPage(1);
               }}
@@ -503,7 +690,7 @@ export function ServiceBillingDashboard({
               type="button"
               onClick={() => {
                 setBillingFilter((prev) =>
-                  prev === 'ยังไม่ได้วางบิล' ? 'all' : 'ยังไม่ได้วางบิล'
+                  prev === 'ยังไม่ได้วางบิล' ? 'active_billing' : 'ยังไม่ได้วางบิล'
                 );
                 setPage(1);
               }}
@@ -639,6 +826,8 @@ export function ServiceBillingDashboard({
                 <span className="mx-1.5 text-slate-600" aria-hidden="true">·</span>
                 Revenue รวมตามตัวกรอง{' '}
                 <span className="font-semibold text-slate-200">฿{formatTHB(filteredRevenueSum)}</span>
+                <span className="mx-1.5 text-slate-600" aria-hidden="true">·</span>
+                <span className="font-sans text-teal-400/90">คลิกที่รายการเพื่อดูรายละเอียดและแก้ไขช่อง AT–AV</span>
               </p>
             </div>
 
@@ -648,7 +837,7 @@ export function ServiceBillingDashboard({
                 onClick={resetFilters}
                 className="self-start sm:self-auto min-h-[36px] px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-slate-100 rounded-lg border border-slate-700 hover:bg-slate-800 transition-colors"
               >
-                ล้างตัวกรองทั้งหมด
+                รีเซ็ตเป็นงานวางบิลเริ่มต้น
               </button>
             )}
           </div>
@@ -663,7 +852,7 @@ export function ServiceBillingDashboard({
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                placeholder="ค้นหา Hospital / Serial / Invoice..."
+                placeholder="ค้นหา Hospital / Serial / Invoice / สัญญา / เจ้าหน้าที่..."
                 aria-label="ค้นหารายการงานวางบิล"
                 className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
               />
@@ -678,10 +867,11 @@ export function ServiceBillingDashboard({
               aria-label="กรองตามสถานะวางบิล AE"
               className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
-              <option value="all">Billing Status (AE): ทั้งหมด</option>
-              <option value="วางบิลเรียบร้อยแล้ว">วางบิลเรียบร้อยแล้ว</option>
-              <option value="ยังไม่ได้วางบิล">ยังไม่ได้วางบิล</option>
-              <option value="ยังไม่ระบุ">ยังไม่ระบุ</option>
+              <option value="active_billing">งานดำเนินการวางบิล (วางบิลแล้ว + ยังไม่วางบิล)</option>
+              <option value="วางบิลเรียบร้อยแล้ว">เฉพาะ: วางบิลเรียบร้อยแล้ว</option>
+              <option value="ยังไม่ได้วางบิล">เฉพาะ: ยังไม่ได้วางบิล</option>
+              <option value="ยังไม่ระบุ">เฉพาะ: ยังไม่ระบุ</option>
+              <option value="all">แสดงงานทั้งหมดในชีต (รวมยังไม่ระบุ)</option>
             </select>
 
             <select
@@ -731,14 +921,18 @@ export function ServiceBillingDashboard({
                     <th className="py-3 px-3 whitespace-nowrap">Serial Number</th>
                     <th className="py-3 px-3 text-right whitespace-nowrap">Revenue</th>
                     <th className="py-3 px-3 whitespace-nowrap">Billing Status (AE)</th>
-                    <th className="py-3 px-4 whitespace-nowrap">Invoice (AS)</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Invoice (AS)</th>
+                    <th className="py-3 px-3 whitespace-nowrap">เลขที่สัญญา (AT)</th>
+                    <th className="py-3 px-3 whitespace-nowrap">เจ้าหน้าที่วางบิล (AU)</th>
+                    <th className="py-3 px-3 whitespace-nowrap">เบอร์โทร (AV)</th>
+                    <th className="py-3 px-3 text-right whitespace-nowrap">จัดการ</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80 text-xs">
                   {visibleRecords.map((row) => (
                     <tr
                       key={row.id}
-                      onClick={() => setSelectedRecord(row)}
+                      onClick={() => openRecordEditor(row)}
                       className="hover:bg-slate-800/50 cursor-pointer transition-colors"
                     >
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -747,7 +941,7 @@ export function ServiceBillingDashboard({
                           Job {row.jobNumber}
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-slate-100 max-w-[280px] truncate" title={row.hospitalName}>
+                      <td className="py-3 px-3 text-slate-100 max-w-[240px] truncate" title={row.hospitalName}>
                         {row.hospitalName}
                       </td>
                       <td className="py-3 px-3 font-mono-nums text-slate-300 whitespace-nowrap">
@@ -761,8 +955,31 @@ export function ServiceBillingDashboard({
                       <td className="py-3 px-3 whitespace-nowrap">
                         <BillingStatusInline status={row.billingStatus} />
                       </td>
-                      <td className="py-3 px-4 font-mono-nums text-slate-300 max-w-[220px] truncate" title={row.invoice}>
+                      <td className="py-3 px-3 font-mono-nums text-slate-300 max-w-[160px] truncate" title={row.invoice}>
                         {row.invoice || <span className="text-slate-600">-</span>}
+                      </td>
+                      <td className="py-3 px-3 font-mono-nums text-slate-200 max-w-[150px] truncate" title={row.contractNo}>
+                        {row.contractNo || <span className="text-slate-600">-</span>}
+                      </td>
+                      <td className="py-3 px-3 text-slate-200 max-w-[160px] truncate" title={row.billingOfficer}>
+                        {row.billingOfficer || <span className="text-slate-600">-</span>}
+                      </td>
+                      <td className="py-3 px-3 font-mono-nums text-slate-300 whitespace-nowrap">
+                        {row.phone || <span className="text-slate-600">-</span>}
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openRecordEditor(row);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-teal-300 bg-teal-950/60 border border-teal-800/60 hover:bg-teal-900/60 transition-colors"
+                          aria-label={`แก้ไขข้อมูลสัญญาและผู้ติดต่อของ ${row.hospitalName}`}
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>แก้ไข</span>
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -776,8 +993,8 @@ export function ServiceBillingDashboard({
                 <button
                   key={row.id}
                   type="button"
-                  onClick={() => setSelectedRecord(row)}
-                  className="w-full text-left px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-3 hover:bg-slate-800/50 active:bg-slate-800 transition-colors"
+                  onClick={() => openRecordEditor(row)}
+                  className="w-full text-left px-4 py-3.5 min-h-[76px] flex items-center justify-between gap-3 hover:bg-slate-800/50 active:bg-slate-800 transition-colors"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center justify-between gap-2">
@@ -798,6 +1015,17 @@ export function ServiceBillingDashboard({
                       <span>{row.monthLabelTh}</span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono-nums">Job {row.jobNumber}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
+                      <span>สัญญา: {row.contractNo || '-'}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>เจ้าหน้าที่: {row.billingOfficer || '-'}</span>
+                      {row.phone && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono-nums">{row.phone}</span>
+                        </>
+                      )}
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-0.5">
                       <BillingStatusInline status={row.billingStatus} />
@@ -859,17 +1087,99 @@ export function ServiceBillingDashboard({
         )}
       </div>
 
-      {/* Job Detail Modal / Mobile Bottom Sheet */}
+      {/* Standalone Admin PIN Unlock Modal (from Header Button) */}
+      {isPinModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-xs p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sb-pin-modal-title"
+          onClick={() => !isVerifyingPin && setIsPinModalOpen(false)}
+        >
+          <form
+            onSubmit={handleVerifyPinSubmit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-sm bg-slate-900 rounded-t-2xl sm:rounded-xl border border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg bg-amber-950/80 border border-amber-800/60 text-amber-400 flex items-center justify-center shrink-0">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 id="sb-pin-modal-title" className="text-base font-semibold text-slate-100">
+                    ยืนยันรหัส PIN ผู้ดูแลระบบ
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    ใส่รหัส PIN ของระบบเพื่อปลดล็อกการแก้ไขข้อมูลช่อง AT, AU, AV
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isVerifyingPin && setIsPinModalOpen(false)}
+                className="min-h-[40px] min-w-[40px] -mr-2 -mt-2 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800"
+                aria-label="ปิด"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label htmlFor="sb-header-pin" className="block text-xs font-medium text-slate-300 mb-1.5">
+                รหัส PIN ผู้ดูแลระบบ
+              </label>
+              <input
+                id="sb-header-pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                autoFocus
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                placeholder="กรอกรหัส PIN..."
+                className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-700 bg-slate-950 text-slate-100 font-mono-nums tracking-widest focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              />
+            </div>
+
+            {pinError && (
+              <div className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
+                {pinError}
+              </div>
+            )}
+
+            <div className="flex flex-col-reverse sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={() => setIsPinModalOpen(false)}
+                disabled={isVerifyingPin}
+                className="flex-1 min-h-[44px] px-4 py-2 text-sm font-medium text-slate-200 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="submit"
+                disabled={isVerifyingPin}
+                className="flex-1 min-h-[44px] px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-500 disabled:opacity-60 transition-colors"
+              >
+                {isVerifyingPin ? 'กำลังตรวจสอบ...' : 'ปลดล็อกแก้ไข'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Job Detail & Edit AT–AV Modal / Mobile Bottom Sheet */}
       {selectedRecord && (
         <div
           className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/75 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="sb-detail-title"
-          onClick={() => setSelectedRecord(null)}
+          onClick={closeRecordEditor}
         >
           <div
-            className="w-full md:max-w-lg bg-slate-900 rounded-t-3xl md:rounded-xl border border-slate-800 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="w-full md:max-w-lg bg-slate-900 rounded-t-3xl md:rounded-xl border border-slate-800 p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-1.5 bg-slate-700 rounded-full mx-auto mb-4 md:hidden" />
@@ -880,12 +1190,13 @@ export function ServiceBillingDashboard({
                   {selectedRecord.hospitalName}
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-400 font-mono-nums">
-                  {selectedRecord.monthLabelTh} ({selectedRecord.monthTab}) · Job {selectedRecord.jobNumber} · {selectedRecord.callDate}
+                  {selectedRecord.monthLabelTh} ({selectedRecord.monthTab} · แถวที่ {selectedRecord.rowNumber}) · Job {selectedRecord.jobNumber}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedRecord(null)}
+                onClick={closeRecordEditor}
+                disabled={isSavingEdit || isVerifyingPin}
                 className="min-h-[44px] min-w-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800"
                 aria-label="ปิด"
               >
@@ -893,7 +1204,7 @@ export function ServiceBillingDashboard({
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 text-xs">
+            <div className="mt-4 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
                   <div className="text-slate-400">Serial Number</div>
@@ -931,20 +1242,183 @@ export function ServiceBillingDashboard({
                   <span className="text-slate-200 text-right">{selectedRecord.engineerName}</span>
                 </div>
               </div>
+
+              {/* Editable Fields AT, AU, AV */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-semibold text-teal-300">
+                    ข้อมูลเพิ่มเติม (ช่อง AT–AV)
+                  </h4>
+                  <span className="text-[11px] font-mono-nums text-slate-500">
+                    {selectedRecord.monthTab}!AT{selectedRecord.rowNumber}:AV{selectedRecord.rowNumber}
+                  </span>
+                </div>
+
+                {!adminToken ? (
+                  <>
+                    <div className="divide-y divide-slate-800 rounded-lg border border-slate-800 bg-slate-900/60 text-xs">
+                      <div className="px-3 py-2 flex items-center justify-between gap-2">
+                        <span className="text-slate-400">เลขที่สัญญา (ช่อง AT)</span>
+                        <span className="font-mono-nums text-slate-200">{selectedRecord.contractNo || '-'}</span>
+                      </div>
+                      <div className="px-3 py-2 flex items-center justify-between gap-2">
+                        <span className="text-slate-400">ชื่อเจ้าหน้าที่วางบิล (ช่อง AU)</span>
+                        <span className="text-slate-200">{selectedRecord.billingOfficer || '-'}</span>
+                      </div>
+                      <div className="px-3 py-2 flex items-center justify-between gap-2">
+                        <span className="text-slate-400">เบอร์โทร (ช่อง AV)</span>
+                        <span className="font-mono-nums text-slate-200">{selectedRecord.phone || '-'}</span>
+                      </div>
+                    </div>
+
+                    <form
+                      onSubmit={handleVerifyPinSubmit}
+                      className="rounded-lg border border-amber-500/30 bg-amber-950/30 p-3 space-y-2.5"
+                    >
+                      <div className="flex items-center gap-2 text-xs font-medium text-amber-200">
+                        <Lock className="w-3.5 h-3.5 shrink-0" />
+                        <span>ใส่รหัส PIN ผู้ดูแลระบบเพื่อปลดล็อกการแก้ไขข้อมูล</span>
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="password"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={pinInput}
+                          onChange={(e) => setPinInput(e.target.value)}
+                          placeholder="รหัส PIN ผู้ดูแลระบบ..."
+                          aria-label="รหัส PIN ผู้ดูแลระบบ"
+                          className="flex-1 min-h-[42px] px-3 py-2 text-sm rounded-lg border border-slate-700 bg-slate-900 text-slate-100 font-mono-nums tracking-widest placeholder:tracking-normal placeholder:font-sans focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isVerifyingPin}
+                          className="min-h-[42px] px-4 py-2 text-xs font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-500 disabled:opacity-60 inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" />
+                          <span>{isVerifyingPin ? 'กำลังตรวจสอบ...' : 'ยืนยัน PIN'}</span>
+                        </button>
+                      </div>
+                      {pinError && (
+                        <p className="text-xs text-rose-300">{pinError}</p>
+                      )}
+                    </form>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label htmlFor="sb-edit-contract" className="block text-xs font-medium text-slate-300 mb-1">
+                        เลขที่สัญญา (ช่อง AT)
+                      </label>
+                      <input
+                        id="sb-edit-contract"
+                        type="text"
+                        value={editContractNo}
+                        onChange={(e) => setEditContractNo(e.target.value)}
+                        placeholder="กรอกเลขที่สัญญา..."
+                        maxLength={200}
+                        className="w-full min-h-[42px] px-3 py-2 text-sm rounded-lg border border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 font-mono-nums focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="sb-edit-officer" className="block text-xs font-medium text-slate-300 mb-1">
+                        ชื่อเจ้าหน้าที่วางบิล (ช่อง AU)
+                      </label>
+                      <input
+                        id="sb-edit-officer"
+                        type="text"
+                        value={editBillingOfficer}
+                        onChange={(e) => setEditBillingOfficer(e.target.value)}
+                        placeholder="กรอกชื่อเจ้าหน้าที่วางบิล..."
+                        maxLength={200}
+                        className="w-full min-h-[42px] px-3 py-2 text-sm rounded-lg border border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="sb-edit-phone" className="block text-xs font-medium text-slate-300 mb-1">
+                        เบอร์โทร (ช่อง AV)
+                      </label>
+                      <input
+                        id="sb-edit-phone"
+                        type="text"
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        placeholder="กรอกเบอร์โทรศัพท์ติดต่อ..."
+                        maxLength={200}
+                        className="w-full min-h-[42px] px-3 py-2 text-sm rounded-lg border border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 font-mono-nums focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {editError && (
+                  <div className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
+                    {editError}
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="mt-5">
+            <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2.5">
               <button
                 type="button"
-                onClick={() => setSelectedRecord(null)}
-                className="w-full min-h-[44px] px-4 py-2 text-sm font-medium text-slate-200 bg-slate-800 rounded-xl hover:bg-slate-700 transition-colors"
+                onClick={closeRecordEditor}
+                disabled={isSavingEdit || isVerifyingPin}
+                className="flex-1 min-h-[44px] px-4 py-2 text-sm font-medium text-slate-200 bg-slate-800 rounded-xl hover:bg-slate-700 transition-colors"
               >
                 ปิดหน้าต่าง
               </button>
+              {adminToken && (
+                <button
+                  type="button"
+                  onClick={handleRequestSave}
+                  disabled={isSavingEdit || !hasPendingFieldChanges}
+                  className="flex-1 min-h-[44px] px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-xl hover:bg-teal-500 disabled:opacity-50 inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>บันทึกข้อมูล</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
       )}
+
+      {/* Explicit Confirmation Dialog Before Saving Changes */}
+      <ConfirmMutationModal
+        isOpen={Boolean(selectedRecord && isConfirmSaveOpen)}
+        title="ยืนยันการบันทึกข้อมูล"
+        description="ต้องการบันทึกข้อมูลช่อง AT, AU, AV สำหรับรายการนี้ใช่หรือไม่?"
+        details={
+          selectedRecord
+            ? [
+                {
+                  label: 'แท็บ / แถวในชีต',
+                  value: `${selectedRecord.monthTab} · แถวที่ ${selectedRecord.rowNumber}`,
+                },
+                { label: 'โรงพยาบาล', value: selectedRecord.hospitalName },
+                {
+                  label: 'เลขที่สัญญา (AT)',
+                  value: `${selectedRecord.contractNo || '-'} → ${editContractNo.trim() || '-'}`,
+                },
+                {
+                  label: 'เจ้าหน้าที่วางบิล (AU)',
+                  value: `${selectedRecord.billingOfficer || '-'} → ${editBillingOfficer.trim() || '-'}`,
+                },
+                {
+                  label: 'เบอร์โทร (AV)',
+                  value: `${selectedRecord.phone || '-'} → ${editPhone.trim() || '-'}`,
+                },
+              ]
+            : []
+        }
+        confirmLabel="ยืนยันการบันทึก"
+        isSubmitting={isSavingEdit}
+        onConfirm={handleConfirmSaveToSheet}
+        onCancel={() => !isSavingEdit && setIsConfirmSaveOpen(false)}
+      />
     </section>
   );
 }

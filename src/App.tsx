@@ -30,7 +30,7 @@ import { fetchServiceBillingDataset } from './lib/serviceBillingApi';
 import { notifyTelegram } from './lib/telegramClient';
 import { ChequeRecord } from './types/cheque';
 import { parseReceivablesCsv, ReceivablesDataset } from './types/receivable';
-import { ServiceBillingDataset } from './types/serviceBilling';
+import { ServiceBillingDataset, ServiceBillingRecord } from './types/serviceBilling';
 
 type ActiveTab = 'overview' | 'list' | 'receivables' | 'service-billing';
 
@@ -262,6 +262,16 @@ export default function App() {
     showToast('success', 'รีเซ็ตกลับเป็นข้อมูลรายงานลูกหนี้ชุดตั้งต้นแล้ว');
   };
 
+  const handleServiceBillingRecordUpdated = useCallback((updated: ServiceBillingRecord) => {
+    setServiceBillingDataset((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        records: prev.records.map((r) => (r.id === updated.id ? updated : r)),
+      };
+    });
+  }, []);
+
   const navItems: Array<{ id: ActiveTab; label: string }> = [
     { id: 'overview', label: 'ภาพรวม' },
     { id: 'list', label: 'รายการติดตามรายได้' },
@@ -365,6 +375,8 @@ export default function App() {
             dataset={serviceBillingDataset}
             isLoading={isLoadingServiceBilling}
             onRefresh={() => loadServiceBilling(true)}
+            onRecordUpdated={handleServiceBillingRecordUpdated}
+            onNotify={showToast}
           />
         )}
       </main>

@@ -20,6 +20,9 @@ export interface ServiceBillingRecord {
   billingStatus: BillingStatusType;
   rawBillingStatus: string;
   invoice: string;
+  contractNo: string;
+  billingOfficer: string;
+  phone: string;
 }
 
 export interface ServiceBillingMonthInfo {
@@ -164,6 +167,9 @@ export function parseServiceBillingCsvTab(
     const rawBillingStatus = (r[30] ?? '').trim();
     const billingStatus = normalizeBillingStatus(rawBillingStatus);
     const invoice = (r[44] ?? '').trim();
+    const contractNo = (r[45] ?? '').trim();
+    const billingOfficer = (r[46] ?? '').trim();
+    const phone = (r[47] ?? '').trim();
 
     const isPlaceholderHosp = !hospitalName || hospitalName === '-- Select --';
     if (
@@ -171,7 +177,10 @@ export function parseServiceBillingCsvTab(
       !serialNumber &&
       revenue === 0 &&
       !invoice &&
-      billingStatus === 'ยังไม่ระบุ'
+      billingStatus === 'ยังไม่ระบุ' &&
+      !contractNo &&
+      !billingOfficer &&
+      !phone
     ) {
       continue;
     }
@@ -193,6 +202,9 @@ export function parseServiceBillingCsvTab(
       billingStatus,
       rawBillingStatus: rawBillingStatus === '-- Select --' ? '' : rawBillingStatus,
       invoice,
+      contractNo,
+      billingOfficer,
+      phone,
     });
   }
 

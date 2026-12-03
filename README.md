@@ -46,3 +46,26 @@
    - `TELEGRAM_BOT_TOKEN` — Token ของ Telegram Bot
    - `TELEGRAM_CHAT_ID` — Chat ID ของกลุ่มหรือห้องแชทปลายทาง
    - `GOOGLE_SHEETS_WEBHOOK_URL` — Web App URL จาก Google Apps Script เพื่อซิงค์ตรงเข้า Google Sheet
+   - `SERVICE_BILLING_ADMIN_PIN` — รหัส PIN ผู้ดูแลระบบสำหรับปลดล็อกแก้ไขช่อง AT–AV
+   - `SERVICE_BILLING_WEBHOOK_URL` — Web App URL จาก Google Apps Script ของไฟล์ `Call Center Record / FR-SV-04; Rev.00` เพื่ออัปเดตคอลัมน์ AT, AU, AV โดยไม่ต้อง Login Google Mail
+
+## ตัวอย่าง Apps Script สำหรับ `Call Center Record / FR-SV-04; Rev.00` (ช่อง AT–AV)
+
+```javascript
+function doPost(e) {
+  var body = JSON.parse(e.postData.contents || '{}');
+  if (body.action === 'update_billing_contact') {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(body.monthTab);
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, message: 'ไม่พบแท็บเดือน' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    var row = Number(body.rowNumber);
+    sheet.getRange(row, 46, 1, 3).setValues([[body.contractNo || '', body.billingOfficer || '', body.phone || '']]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+```
+
