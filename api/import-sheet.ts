@@ -143,6 +143,9 @@ export default async function handler(req: VercelReq, res: VercelRes) {
         ? normalizedRaw
         : 'รอรับเช็ค';
       const technician = String(row[8] ?? '').trim() || 'รวิ สวัสดี';
+      const contractNo = String(row[9] ?? '').trim().slice(0, 100);
+      const officerName = String(row[10] ?? '').trim().slice(0, 120);
+      const phone = String(row[11] ?? '').trim().slice(0, 40);
 
       if (!date && !invoice && !customerName && amount === 0) continue;
 
@@ -156,13 +159,16 @@ export default async function handler(req: VercelReq, res: VercelRes) {
         zoneOwner: (ALLOWED_ZONES as readonly string[]).includes(zoneOwner) ? zoneOwner : 'โอ',
         status,
         technician,
+        contractNo,
+        officerName,
+        phone,
       };
 
       const sheetRes = await fetch(webhookUrl, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'create', record }),
+        body: JSON.stringify({ action: 'create', sheetName: 'แจ้งรายการเช็คออก-Service', record }),
         signal: AbortSignal.timeout(10000),
       });
 

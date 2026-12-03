@@ -84,6 +84,19 @@ export default async function handler(req: VercelReq, res: VercelRes) {
         : `📊 <b>สถานะ:</b> <b>${sanitizeField(rec.status, 60)}</b>`,
     ];
 
+    const contractNo = String(rec.contractNo ?? '').trim();
+    if (contractNo) {
+      lines.push(`📄 <b>เลขที่สัญญา:</b> ${sanitizeField(contractNo, 100)}`);
+    }
+    const officerName = String(rec.officerName ?? '').trim();
+    if (officerName) {
+      lines.push(`👤 <b>ชื่อเจ้าหน้าที่:</b> ${sanitizeField(officerName, 120)}`);
+    }
+    const phone = String(rec.phone ?? '').trim();
+    if (phone) {
+      lines.push(`📞 <b>เบอร์โทร:</b> ${sanitizeField(phone, 40)}`);
+    }
+
     const remark = String(rec.remark ?? '').trim();
     if (remark) {
       lines.push(`📝 <b>Remark:</b> ${sanitizeField(remark, 300)}`);

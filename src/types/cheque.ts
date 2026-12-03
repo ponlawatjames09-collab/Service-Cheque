@@ -42,6 +42,9 @@ export const SHEET_HEADERS = [
   'ผู้รับผิดชอบเขต',
   'สถานะ',
   'ช่างผู้รับผิดชอบ',
+  'เลขที่สัญญา',
+  'ชื่อเจ้าหน้าที่',
+  'เบอร์โทร',
 ] as const;
 
 export interface ChequeRecord {
@@ -56,6 +59,9 @@ export interface ChequeRecord {
   zoneOwner: ZoneOwner;
   status: ChequeStatus;
   technician: string;
+  contractNo: string;
+  officerName: string;
+  phone: string;
   syncedToSheet: boolean;
 }
 

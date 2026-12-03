@@ -437,6 +437,15 @@ export default function App() {
                 },
                 { label: 'ผู้รับผิดชอบเขต', value: pendingMutation.updated.zoneOwner },
                 { label: 'ช่างที่รับผิดชอบ', value: pendingMutation.updated.technician },
+                ...(pendingMutation.updated.contractNo
+                  ? [{ label: 'เลขที่สัญญา', value: pendingMutation.updated.contractNo }]
+                  : []),
+                ...(pendingMutation.updated.officerName
+                  ? [{ label: 'ชื่อเจ้าหน้าที่', value: pendingMutation.updated.officerName }]
+                  : []),
+                ...(pendingMutation.updated.phone
+                  ? [{ label: 'เบอร์โทร', value: pendingMutation.updated.phone }]
+                  : []),
               ]
             : []
         }

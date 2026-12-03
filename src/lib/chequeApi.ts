@@ -147,6 +147,9 @@ export async function patchCheque(
       zoneOwner: updated.zoneOwner,
       technician: updated.technician,
       remark: updated.remark,
+      contractNo: updated.contractNo,
+      officerName: updated.officerName,
+      phone: updated.phone,
     }),
   });
   const data = await safeParseApiJson<{

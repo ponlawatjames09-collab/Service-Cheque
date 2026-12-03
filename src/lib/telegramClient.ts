@@ -46,6 +46,9 @@ export async function notifyTelegram(
           zoneOwner: record.zoneOwner,
           status: record.status,
           technician: record.technician,
+          contractNo: record.contractNo,
+          officerName: record.officerName,
+          phone: record.phone,
         },
       }),
     });

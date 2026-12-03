@@ -44,6 +44,10 @@ export function ChequeTable({
   const [editStatus, setEditStatus] = useState<ChequeStatus>('รอรับเช็ค');
   const [editZone, setEditZone] = useState<ZoneOwner>('โอ');
   const [editTechnician, setEditTechnician] = useState<string>(TECHNICIANS[0]);
+  const [editSCode, setEditSCode] = useState('');
+  const [editContractNo, setEditContractNo] = useState('');
+  const [editOfficerName, setEditOfficerName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
   const [editRemark, setEditRemark] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -64,7 +68,7 @@ export function ChequeTable({
       if (statusFilter !== 'all' && r.status !== statusFilter) return false;
       if (techFilter !== 'all' && r.technician !== techFilter) return false;
       if (q) {
-        const haystack = `${r.invoice} ${r.customerName} ${r.sCode} ${r.remark} ${r.technician}`.toLowerCase();
+        const haystack = `${r.invoice} ${r.customerName} ${r.sCode} ${r.contractNo ?? ''} ${r.officerName ?? ''} ${r.phone ?? ''} ${r.remark} ${r.technician}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
@@ -76,6 +80,10 @@ export function ChequeTable({
     setEditStatus(record.status);
     setEditZone(record.zoneOwner);
     setEditTechnician(record.technician || TECHNICIANS[0]);
+    setEditSCode(record.sCode || '');
+    setEditContractNo(record.contractNo || '');
+    setEditOfficerName(record.officerName || '');
+    setEditPhone(record.phone || '');
     setEditRemark(record.remark);
   };
 
@@ -86,6 +94,10 @@ export function ChequeTable({
       status: editStatus,
       zoneOwner: editZone,
       technician: editTechnician,
+      sCode: editSCode.trim(),
+      contractNo: editContractNo.trim(),
+      officerName: editOfficerName.trim(),
+      phone: editPhone.trim(),
       remark: editRemark.trim(),
     };
     setEditingRecord(null);
@@ -114,6 +126,9 @@ export function ChequeTable({
           r.zoneOwner,
           r.status,
           r.technician,
+          r.contractNo || '',
+          r.officerName || '',
+          r.phone || '',
         ]
           .map(escapeCsv)
           .join(',')
@@ -215,7 +230,7 @@ export function ChequeTable({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหา Invoice / ชื่อลูกค้า / S..."
+              placeholder="ค้นหา Invoice / ลูกค้า / สัญญา / เจ้าหน้าที่..."
               aria-label="ค้นหารายการเช็ค"
               className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
@@ -293,6 +308,8 @@ export function ChequeTable({
                   <th className="py-3 px-3 whitespace-nowrap">เขต</th>
                   <th className="py-3 px-3 whitespace-nowrap">ช่างที่รับผิดชอบ</th>
                   <th className="py-3 px-3 whitespace-nowrap">สถานะ</th>
+                  <th className="py-3 px-3 whitespace-nowrap">เลขที่สัญญา</th>
+                  <th className="py-3 px-3 whitespace-nowrap">เจ้าหน้าที่ / เบอร์โทร</th>
                   <th className="py-3 px-3">Remark</th>
                   <th className="py-3 px-4 text-right whitespace-nowrap">จัดการ</th>
                 </tr>
@@ -306,7 +323,7 @@ export function ChequeTable({
                     <td className="py-3 px-3 font-mono-nums font-medium text-slate-100 whitespace-nowrap">
                       {row.invoice}
                     </td>
-                    <td className="py-3 px-3 text-slate-200 max-w-[200px] truncate" title={row.customerName}>
+                    <td className="py-3 px-3 text-slate-200 max-w-[180px] truncate" title={row.customerName}>
                       {row.customerName}
                     </td>
                     <td className="py-3 px-3 font-mono-nums text-slate-400 whitespace-nowrap">
@@ -340,7 +357,24 @@ export function ChequeTable({
                         ))}
                       </select>
                     </td>
-                    <td className="py-3 px-3 text-slate-400 max-w-[160px] truncate" title={row.remark}>
+                    <td className="py-3 px-3 font-mono-nums text-slate-300 whitespace-nowrap">
+                      {row.contractNo || '-'}
+                    </td>
+                    <td className="py-3 px-3 text-slate-300 max-w-[160px]">
+                      {row.officerName || row.phone ? (
+                        <div className="truncate" title={`${row.officerName || ''} ${row.phone || ''}`.trim()}>
+                          <div className="truncate">{row.officerName || '-'}</div>
+                          {row.phone && (
+                            <div className="text-[11px] font-mono-nums text-slate-400 truncate">
+                              {row.phone}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-slate-500">-</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-slate-400 max-w-[150px] truncate" title={row.remark}>
                       {row.remark || '-'}
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -395,11 +429,24 @@ export function ChequeTable({
                         <span className="font-mono-nums">{row.sCode}</span>
                       </>
                     )}
+                    {row.contractNo && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-nums">สัญญา {row.contractNo}</span>
+                      </>
+                    )}
                     <span aria-hidden="true">·</span>
                     <span className="font-mono-nums">{formatThaiDate(row.date)}</span>
                     <span aria-hidden="true">·</span>
                     <span>เขต {row.zoneOwner}</span>
                   </div>
+                  {(row.officerName || row.phone) && (
+                    <div className="text-[11px] text-slate-400 truncate">
+                      {row.officerName && <span>จนท. {row.officerName}</span>}
+                      {row.officerName && row.phone && <span className="mx-1.5">·</span>}
+                      {row.phone && <span className="font-mono-nums">{row.phone}</span>}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2 pt-0.5">
                     <StatusInlineLabel status={row.status} />
                     <span className="text-[11px] text-slate-500 truncate max-w-[140px]">
@@ -499,6 +546,64 @@ export function ChequeTable({
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="edit-scode" className="block text-xs font-medium text-slate-300 mb-1.5">
+                    D · S (ไม่บังคับ)
+                  </label>
+                  <input
+                    id="edit-scode"
+                    type="text"
+                    value={editSCode}
+                    onChange={(e) => setEditSCode(e.target.value)}
+                    placeholder="เช่น S-015"
+                    className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="edit-contract" className="block text-xs font-medium text-slate-300 mb-1.5">
+                    J · เลขที่สัญญา (ไม่บังคับ)
+                  </label>
+                  <input
+                    id="edit-contract"
+                    type="text"
+                    value={editContractNo}
+                    onChange={(e) => setEditContractNo(e.target.value)}
+                    placeholder="เช่น CT-2026-001"
+                    className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="edit-officer" className="block text-xs font-medium text-slate-300 mb-1.5">
+                    K · ชื่อเจ้าหน้าที่ (ไม่บังคับ)
+                  </label>
+                  <input
+                    id="edit-officer"
+                    type="text"
+                    value={editOfficerName}
+                    onChange={(e) => setEditOfficerName(e.target.value)}
+                    placeholder="ระบุชื่อเจ้าหน้าที่"
+                    className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="edit-phone" className="block text-xs font-medium text-slate-300 mb-1.5">
+                    L · เบอร์โทร (ไม่บังคับ)
+                  </label>
+                  <input
+                    id="edit-phone"
+                    type="tel"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    placeholder="เช่น 08x-xxx-xxxx"
+                    className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div>

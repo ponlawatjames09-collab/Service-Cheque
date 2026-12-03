@@ -28,6 +28,9 @@ interface StoredChequeRecord {
   zoneOwner: (typeof ALLOWED_ZONES)[number];
   status: (typeof ALLOWED_STATUSES)[number];
   technician: string;
+  contractNo: string;
+  officerName: string;
+  phone: string;
   syncedToSheet: boolean;
 }
 
@@ -169,6 +172,15 @@ async function sendTelegram(
       : `📊 <b>สถานะ:</b> <b>${sanitizeField(record.status, 60)}</b>`,
   ];
 
+  if (record.contractNo.trim()) {
+    lines.push(`📄 <b>เลขที่สัญญา:</b> ${sanitizeField(record.contractNo, 100)}`);
+  }
+  if (record.officerName.trim()) {
+    lines.push(`👤 <b>ชื่อเจ้าหน้าที่:</b> ${sanitizeField(record.officerName, 120)}`);
+  }
+  if (record.phone.trim()) {
+    lines.push(`📞 <b>เบอร์โทร:</b> ${sanitizeField(record.phone, 40)}`);
+  }
   if (record.remark.trim()) {
     lines.push(`📝 <b>Remark:</b> ${sanitizeField(record.remark, 300)}`);
   }
@@ -255,6 +267,21 @@ export default async function handler(req: VercelReq, res: VercelRes) {
           const technician =
             String(r.technician ?? r['ช่างผู้รับผิดชอบ'] ?? r['ช่างที่รับผิดชอบ'] ?? '').trim() ||
             'รวิ สวัสดี';
+          const contractNo = String(
+            r.contractNo ?? r.contractNumber ?? r['เลขที่สัญญา'] ?? r['J'] ?? ''
+          )
+            .trim()
+            .slice(0, 100);
+          const officerName = String(
+            r.officerName ?? r['ชื่อเจ้าหน้าที่'] ?? r['K'] ?? ''
+          )
+            .trim()
+            .slice(0, 120);
+          const phone = String(
+            r.phone ?? r.phoneNumber ?? r['เบอร์โทร'] ?? r['L'] ?? ''
+          )
+            .trim()
+            .slice(0, 40);
 
           return {
             id: String(r.id ?? `sheet-row-${rowNum}`),
@@ -268,6 +295,9 @@ export default async function handler(req: VercelReq, res: VercelRes) {
             zoneOwner,
             status,
             technician,
+            contractNo,
+            officerName,
+            phone,
             syncedToSheet: true,
           };
         })
@@ -292,6 +322,9 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       const sCode = String(b.sCode ?? '').trim().slice(0, 60);
       const remark = String(b.remark ?? '').trim().slice(0, 400);
       const technician = String(b.technician ?? '').trim().slice(0, 100) || 'รวิ สวัสดี';
+      const contractNo = String(b.contractNo ?? '').trim().slice(0, 100);
+      const officerName = String(b.officerName ?? '').trim().slice(0, 120);
+      const phone = String(b.phone ?? '').trim().slice(0, 40);
       const amount =
         typeof b.amount === 'number'
           ? b.amount
@@ -320,13 +353,20 @@ export default async function handler(req: VercelReq, res: VercelRes) {
         zoneOwner: normalizeZone(b.zoneOwner),
         status: normalizeStatus(b.status),
         technician,
+        contractNo,
+        officerName,
+        phone,
       };
 
       const sheetRes = await fetch(webhookUrl, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'create', record: inputRecord }),
+        body: JSON.stringify({
+          action: 'create',
+          sheetName: 'แจ้งรายการเช็คออก-Service',
+          record: inputRecord,
+        }),
         signal: AbortSignal.timeout(10000),
       });
 
@@ -382,13 +422,23 @@ export default async function handler(req: VercelReq, res: VercelRes) {
         zoneOwner: normalizeZone(b.zoneOwner),
         technician: String(b.technician ?? '').trim().slice(0, 100) || 'รวิ สวัสดี',
         remark: String(b.remark ?? '').trim().slice(0, 400),
+        sCode: String(b.sCode ?? '').trim().slice(0, 60),
+        contractNo: String(b.contractNo ?? '').trim().slice(0, 100),
+        officerName: String(b.officerName ?? '').trim().slice(0, 120),
+        phone: String(b.phone ?? '').trim().slice(0, 40),
       };
 
       const sheetRes = await fetch(webhookUrl, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'update', id, rowNumber, patch }),
+        body: JSON.stringify({
+          action: 'update',
+          sheetName: 'แจ้งรายการเช็คออก-Service',
+          id,
+          rowNumber,
+          patch,
+        }),
         signal: AbortSignal.timeout(10000),
       });
 
@@ -403,7 +453,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       const sheetData = safeParseJson<{
         ok?: boolean;
         previousStatus?: string;
-        record?: StoredChequeRecord;
+        record?: Partial<StoredChequeRecord>;
         error?: string;
       }>(rawText, 'อัปเดตข้อมูลใน Google Sheet ไม่สำเร็จ');
 
@@ -414,18 +464,21 @@ export default async function handler(req: VercelReq, res: VercelRes) {
         });
       }
 
-      const updatedRecord: StoredChequeRecord = sheetData.record ?? {
+      const updatedRecord: StoredChequeRecord = {
         id,
         rowNumber,
-        date: normalizeDateValue(b.date),
-        invoice: String(b.invoice ?? ''),
-        customerName: String(b.customerName ?? ''),
-        sCode: String(b.sCode ?? ''),
-        amount: Number(b.amount ?? 0) || 0,
-        remark: patch.remark,
-        zoneOwner: patch.zoneOwner,
-        status: patch.status,
-        technician: patch.technician,
+        date: normalizeDateValue(sheetData.record?.date ?? b.date),
+        invoice: String(sheetData.record?.invoice ?? b.invoice ?? ''),
+        customerName: String(sheetData.record?.customerName ?? b.customerName ?? ''),
+        sCode: String(sheetData.record?.sCode ?? patch.sCode),
+        amount: Number(sheetData.record?.amount ?? b.amount ?? 0) || 0,
+        remark: String(sheetData.record?.remark ?? patch.remark),
+        zoneOwner: normalizeZone(sheetData.record?.zoneOwner ?? patch.zoneOwner),
+        status: normalizeStatus(sheetData.record?.status ?? patch.status),
+        technician: String(sheetData.record?.technician ?? patch.technician),
+        contractNo: String(sheetData.record?.contractNo ?? patch.contractNo),
+        officerName: String(sheetData.record?.officerName ?? patch.officerName),
+        phone: String(sheetData.record?.phone ?? patch.phone),
         syncedToSheet: true,
       };
 

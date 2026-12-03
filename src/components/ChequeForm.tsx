@@ -38,6 +38,9 @@ export function ChequeForm({
   const [zoneOwner, setZoneOwner] = useState<ZoneOwner>(initialValues?.zoneOwner ?? 'โอ');
   const [status, setStatus] = useState<ChequeStatus>(initialValues?.status ?? 'รอรับเช็ค');
   const [technician, setTechnician] = useState<string>(initialValues?.technician ?? TECHNICIANS[0]);
+  const [contractNo, setContractNo] = useState(initialValues?.contractNo ?? '');
+  const [officerName, setOfficerName] = useState(initialValues?.officerName ?? '');
+  const [phone, setPhone] = useState(initialValues?.phone ?? '');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleFormSubmit = async (e: FormEvent) => {
@@ -75,6 +78,9 @@ export function ChequeForm({
       zoneOwner,
       status,
       technician,
+      contractNo: contractNo.trim(),
+      officerName: officerName.trim(),
+      phone: phone.trim(),
     });
 
     if (success && !initialValues) {
@@ -83,6 +89,9 @@ export function ChequeForm({
       setSCode('');
       setAmountStr('');
       setRemark('');
+      setContractNo('');
+      setOfficerName('');
+      setPhone('');
       setStatus('รอรับเช็ค');
     }
   };
@@ -167,7 +176,7 @@ export function ChequeForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label htmlFor="cheque-scode" className="block text-xs font-medium text-slate-300 mb-1.5">
-              D · S (รหัสงาน / Service)
+              D · S (รหัสงาน / Service) <span className="text-slate-500 font-normal">(ไม่บังคับ)</span>
             </label>
             <input
               id="cheque-scode"
@@ -253,6 +262,50 @@ export function ChequeForm({
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label htmlFor="cheque-contract" className="block text-xs font-medium text-slate-300 mb-1.5">
+              J · เลขที่สัญญา <span className="text-slate-500 font-normal">(ไม่บังคับ)</span>
+            </label>
+            <input
+              id="cheque-contract"
+              type="text"
+              value={contractNo}
+              onChange={(e) => setContractNo(e.target.value)}
+              placeholder="เช่น CT-2026-001"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="cheque-officer" className="block text-xs font-medium text-slate-300 mb-1.5">
+              K · ชื่อเจ้าหน้าที่ <span className="text-slate-500 font-normal">(ไม่บังคับ)</span>
+            </label>
+            <input
+              id="cheque-officer"
+              type="text"
+              value={officerName}
+              onChange={(e) => setOfficerName(e.target.value)}
+              placeholder="ระบุชื่อผู้ประสานงาน"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="cheque-phone" className="block text-xs font-medium text-slate-300 mb-1.5">
+              L · เบอร์โทร <span className="text-slate-500 font-normal">(ไม่บังคับ)</span>
+            </label>
+            <input
+              id="cheque-phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="เช่น 08x-xxx-xxxx"
+              className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm font-mono-nums text-slate-100 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
+            />
           </div>
         </div>
 
