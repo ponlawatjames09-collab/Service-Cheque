@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  ArrowRightLeft,
   Banknote,
   CalendarClock,
   CheckCircle2,
@@ -68,6 +69,12 @@ export function getStatusVisual(status: ChequeStatus | string) {
         textClass: 'text-orange-300',
         barClass: 'bg-orange-400',
         Icon: FileEdit,
+      };
+    case 'รอโอนชำระ':
+      return {
+        textClass: 'text-cyan-300',
+        barClass: 'bg-cyan-400',
+        Icon: ArrowRightLeft,
       };
     case 'อื่นๆ':
       return {

@@ -13,6 +13,7 @@ const ALLOWED_STATUSES = [
   'รอลดหนี้ในระบบ',
   'ติดตามวางบิลใหม่',
   'รอแก้ไขเอกสารเพิ่มเติม',
+  'รอโอนชำระ',
   'อื่นๆ',
 ] as const;
 
@@ -142,7 +143,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       const status = (ALLOWED_STATUSES as readonly string[]).includes(normalizedRaw)
         ? normalizedRaw
         : 'รอรับเช็ค';
-      const technician = String(row[8] ?? '').trim() || 'รวิ สวัสดี';
+      const technician = String(row[8] ?? '').trim().slice(0, 100);
       const contractNo = String(row[9] ?? '').trim().slice(0, 100);
       const officerName = String(row[10] ?? '').trim().slice(0, 120);
       const phone = String(row[11] ?? '').trim().slice(0, 40);

@@ -13,6 +13,7 @@ const ALLOWED_STATUSES = [
   'รอลดหนี้ในระบบ',
   'ติดตามวางบิลใหม่',
   'รอแก้ไขเอกสารเพิ่มเติม',
+  'รอโอนชำระ',
   'อื่นๆ',
 ] as const;
 
@@ -264,9 +265,11 @@ export default async function handler(req: VercelReq, res: VercelRes) {
           const remark = String(r.remark ?? r['Remark'] ?? '').trim();
           const zoneOwner = normalizeZone(r.zoneOwner ?? r['ผู้รับผิดชอบเขต']);
           const status = normalizeStatus(r.status ?? r['สถานะ']);
-          const technician =
-            String(r.technician ?? r['ช่างผู้รับผิดชอบ'] ?? r['ช่างที่รับผิดชอบ'] ?? '').trim() ||
-            'รวิ สวัสดี';
+          const technician = String(
+            r.technician ?? r['ช่างผู้รับผิดชอบ'] ?? r['ช่างที่รับผิดชอบ'] ?? ''
+          )
+            .trim()
+            .slice(0, 100);
           const contractNo = String(
             r.contractNo ?? r.contractNumber ?? r['เลขที่สัญญา'] ?? r['J'] ?? ''
           )
@@ -321,7 +324,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       const customerName = String(b.customerName ?? '').trim();
       const sCode = String(b.sCode ?? '').trim().slice(0, 60);
       const remark = String(b.remark ?? '').trim().slice(0, 400);
-      const technician = String(b.technician ?? '').trim().slice(0, 100) || 'รวิ สวัสดี';
+      const technician = String(b.technician ?? '').trim().slice(0, 100);
       const contractNo = String(b.contractNo ?? '').trim().slice(0, 100);
       const officerName = String(b.officerName ?? '').trim().slice(0, 120);
       const phone = String(b.phone ?? '').trim().slice(0, 40);
@@ -420,7 +423,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       const patch = {
         status: normalizeStatus(b.status),
         zoneOwner: normalizeZone(b.zoneOwner),
-        technician: String(b.technician ?? '').trim().slice(0, 100) || 'รวิ สวัสดี',
+        technician: String(b.technician ?? '').trim().slice(0, 100),
         remark: String(b.remark ?? '').trim().slice(0, 400),
         sCode: String(b.sCode ?? '').trim().slice(0, 60),
         contractNo: String(b.contractNo ?? '').trim().slice(0, 100),

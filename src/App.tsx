@@ -448,7 +448,7 @@ export default function App() {
                       : `${pendingMutation.original.status} → ${pendingMutation.updated.status}`,
                 },
                 { label: 'ผู้รับผิดชอบเขต', value: pendingMutation.updated.zoneOwner },
-                { label: 'ช่างที่รับผิดชอบ', value: pendingMutation.updated.technician },
+                { label: 'ช่างที่รับผิดชอบ', value: pendingMutation.updated.technician || '-' },
                 ...(pendingMutation.updated.contractNo
                   ? [{ label: 'เลขที่สัญญา', value: pendingMutation.updated.contractNo }]
                   : []),

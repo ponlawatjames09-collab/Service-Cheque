@@ -12,6 +12,7 @@ export const CHEQUE_STATUSES = [
   'รอลดหนี้ในระบบ',
   'ติดตามวางบิลใหม่',
   'รอแก้ไขเอกสารเพิ่มเติม',
+  'รอโอนชำระ',
   'อื่นๆ',
 ] as const;
 export type ChequeStatus = (typeof CHEQUE_STATUSES)[number];

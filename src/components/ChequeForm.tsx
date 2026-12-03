@@ -37,7 +37,7 @@ export function ChequeForm({
   const [remark, setRemark] = useState(initialValues?.remark ?? '');
   const [zoneOwner, setZoneOwner] = useState<ZoneOwner>(initialValues?.zoneOwner ?? 'โอ');
   const [status, setStatus] = useState<ChequeStatus>(initialValues?.status ?? 'รอรับเช็ค');
-  const [technician, setTechnician] = useState<string>(initialValues?.technician ?? TECHNICIANS[0]);
+  const [technician, setTechnician] = useState<string>(initialValues?.technician ?? '');
   const [contractNo, setContractNo] = useState(initialValues?.contractNo ?? '');
   const [officerName, setOfficerName] = useState(initialValues?.officerName ?? '');
   const [phone, setPhone] = useState(initialValues?.phone ?? '');
@@ -77,7 +77,7 @@ export function ChequeForm({
       remark: remark.trim(),
       zoneOwner,
       status,
-      technician,
+      technician: technician.trim(),
       contractNo: contractNo.trim(),
       officerName: officerName.trim(),
       phone: phone.trim(),
@@ -92,6 +92,7 @@ export function ChequeForm({
       setContractNo('');
       setOfficerName('');
       setPhone('');
+      setTechnician('');
       setStatus('รอรับเช็ค');
     }
   };
@@ -248,7 +249,7 @@ export function ChequeForm({
 
           <div>
             <label htmlFor="cheque-tech" className="block text-xs font-medium text-slate-300 mb-1.5">
-              I · ช่างที่รับผิดชอบ
+              I · ช่างที่รับผิดชอบ <span className="text-slate-500 font-normal">(ไม่บังคับ)</span>
             </label>
             <select
               id="cheque-tech"
@@ -256,6 +257,7 @@ export function ChequeForm({
               onChange={(e) => setTechnician(e.target.value)}
               className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
             >
+              <option value="">เลือกช่างที่รับผิดชอบ</option>
               {TECHNICIANS.map((name) => (
                 <option key={name} value={name}>
                   {name}

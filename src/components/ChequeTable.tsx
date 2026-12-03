@@ -43,7 +43,7 @@ export function ChequeTable({
   const [editingRecord, setEditingRecord] = useState<ChequeRecord | null>(null);
   const [editStatus, setEditStatus] = useState<ChequeStatus>('รอรับเช็ค');
   const [editZone, setEditZone] = useState<ZoneOwner>('โอ');
-  const [editTechnician, setEditTechnician] = useState<string>(TECHNICIANS[0]);
+  const [editTechnician, setEditTechnician] = useState<string>('');
   const [editSCode, setEditSCode] = useState('');
   const [editContractNo, setEditContractNo] = useState('');
   const [editOfficerName, setEditOfficerName] = useState('');
@@ -66,7 +66,11 @@ export function ChequeTable({
     return records.filter((r) => {
       if (zoneFilter !== 'all' && r.zoneOwner !== zoneFilter) return false;
       if (statusFilter !== 'all' && r.status !== statusFilter) return false;
-      if (techFilter !== 'all' && r.technician !== techFilter) return false;
+      if (techFilter === '__unassigned__') {
+        if (r.technician.trim() !== '') return false;
+      } else if (techFilter !== 'all' && r.technician !== techFilter) {
+        return false;
+      }
       if (q) {
         const haystack = `${r.invoice} ${r.customerName} ${r.sCode} ${r.contractNo ?? ''} ${r.officerName ?? ''} ${r.phone ?? ''} ${r.remark} ${r.technician}`.toLowerCase();
         if (!haystack.includes(q)) return false;
@@ -79,7 +83,7 @@ export function ChequeTable({
     setEditingRecord(record);
     setEditStatus(record.status);
     setEditZone(record.zoneOwner);
-    setEditTechnician(record.technician || TECHNICIANS[0]);
+    setEditTechnician(record.technician || '');
     setEditSCode(record.sCode || '');
     setEditContractNo(record.contractNo || '');
     setEditOfficerName(record.officerName || '');
@@ -93,7 +97,7 @@ export function ChequeTable({
       ...editingRecord,
       status: editStatus,
       zoneOwner: editZone,
-      technician: editTechnician,
+      technician: editTechnician.trim(),
       sCode: editSCode.trim(),
       contractNo: editContractNo.trim(),
       officerName: editOfficerName.trim(),
@@ -271,6 +275,7 @@ export function ChequeTable({
             className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-950/70 text-slate-200 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           >
             <option value="all">ช่างที่รับผิดชอบ: ทั้งหมด</option>
+            <option value="__unassigned__">ไม่ระบุช่าง</option>
             {TECHNICIANS.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -336,7 +341,7 @@ export function ChequeTable({
                       {row.zoneOwner}
                     </td>
                     <td className="py-3 px-3 text-slate-300 whitespace-nowrap">
-                      {row.technician}
+                      {row.technician || ''}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <select
@@ -450,7 +455,7 @@ export function ChequeTable({
                   <div className="flex items-center justify-between gap-2 pt-0.5">
                     <StatusInlineLabel status={row.status} />
                     <span className="text-[11px] text-slate-500 truncate max-w-[140px]">
-                      {row.technician}
+                      {row.technician || ''}
                     </span>
                   </div>
                 </div>
@@ -532,7 +537,7 @@ export function ChequeTable({
 
               <div>
                 <label htmlFor="edit-tech" className="block text-xs font-medium text-slate-300 mb-1.5">
-                  ช่างที่รับผิดชอบ
+                  ช่างที่รับผิดชอบ (ไม่บังคับ)
                 </label>
                 <select
                   id="edit-tech"
@@ -540,6 +545,7 @@ export function ChequeTable({
                   onChange={(e) => setEditTechnician(e.target.value)}
                   className="w-full min-h-[44px] rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:border-teal-500 focus:outline-none"
                 >
+                  <option value="">เลือกช่างที่รับผิดชอบ</option>
                   {TECHNICIANS.map((t) => (
                     <option key={t} value={t}>
                       {t}
