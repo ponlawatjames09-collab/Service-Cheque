@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import * as XLSX from 'xlsx';
 import {
   AlertCircle,
   CalendarDays,
@@ -7,6 +8,7 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
+  FileSpreadsheet,
   KeyRound,
   Lock,
   LockOpen,
@@ -477,6 +479,103 @@ export function ServiceBillingDashboard({
     URL.revokeObjectURL(url);
   };
 
+  const handleExportExcel = () => {
+    if (records.length === 0) return;
+
+    const toSheetRow = (r: ServiceBillingRecord) => ({
+      'เดือน (Tab)': r.monthTab,
+      'เดือน / ปี': r.monthLabelTh,
+      'แถวในชีต': r.rowNumber,
+      'Job Number': r.jobNumber,
+      'Call Date': r.callDate,
+      'Hospital Name': r.hospitalName,
+      'Serial Number': r.serialNumber,
+      Revenue: r.revenue,
+      'Billing Status (AE)': r.billingStatus,
+      'Invoice (AS)': r.invoice,
+      'เลขที่สัญญา (AT)': r.contractNo,
+      'ชื่อเจ้าหน้าที่วางบิล (AU)': r.billingOfficer,
+      'เบอร์โทร (AV)': r.phone,
+      ประเภทงาน: r.jobType,
+      Warranty: r.warrantyStatus,
+      ช่างผู้รับผิดชอบ: r.engineerName,
+    });
+
+    const recordCols = [
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 10 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 36 },
+      { wch: 18 },
+      { wch: 14 },
+      { wch: 22 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 24 },
+      { wch: 16 },
+      { wch: 16 },
+      { wch: 14 },
+      { wch: 22 },
+    ];
+
+    const wb = XLSX.utils.book_new();
+
+    const allSorted = [...records].sort((a, b) => {
+      if (b.monthOrder !== a.monthOrder) return b.monthOrder - a.monthOrder;
+      return b.rowNumber - a.rowNumber;
+    });
+
+    if (filteredRecords.length > 0 && filteredRecords.length < records.length) {
+      const wsFiltered = XLSX.utils.json_to_sheet(filteredRecords.map(toSheetRow));
+      wsFiltered['!cols'] = recordCols;
+      XLSX.utils.book_append_sheet(wb, wsFiltered, 'ตามตัวกรองในตาราง');
+    }
+
+    const wsAll = XLSX.utils.json_to_sheet(allSorted.map(toSheetRow));
+    wsAll['!cols'] = recordCols;
+    XLSX.utils.book_append_sheet(wb, wsAll, 'ข้อมูลทั้งหมดทุกเดือน');
+
+    if (monthlySummaries.length > 0) {
+      const summaryRows = monthlySummaries.map((m) => ({
+        'เดือน (Tab)': m.monthTab,
+        'เดือน / ปี': m.monthLabelTh,
+        จำนวนงานทั้งหมด: m.totalJobs,
+        งานดำเนินการวางบิล: m.activeBillingJobs,
+        'Revenue รวม': m.revenueTotal,
+        'วางบิลเรียบร้อยแล้ว (งาน)': m.billedCount,
+        'ยอดวางบิลแล้ว (บาท)': m.billedRevenue,
+        'ยังไม่ได้วางบิล (งาน)': m.unbilledCount,
+        'ยอดค้างวางบิล (บาท)': m.unbilledRevenue,
+        'ยังไม่ระบุ (งาน)': m.unspecifiedCount,
+        'มีเลข Invoice (งาน)': m.invoiceCount,
+      }));
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+      wsSummary['!cols'] = [
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 16 },
+        { wch: 18 },
+        { wch: 16 },
+        { wch: 22 },
+        { wch: 18 },
+        { wch: 20 },
+        { wch: 18 },
+        { wch: 16 },
+        { wch: 18 },
+      ];
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'สรุปยอดรายเดือน');
+    }
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `service-billing-${selectedMonth}-${dateStamp}.xlsx`);
+    onNotify(
+      'success',
+      `ส่งออกไฟล์ Excel สำเร็จ (รวมทั้งหมด ${allSorted.length.toLocaleString('th-TH')} รายการ)`
+    );
+  };
+
   if (isLoading && records.length === 0) {
     return (
       <section className="space-y-4">
@@ -557,6 +656,16 @@ export function ServiceBillingDashboard({
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>ซิงค์ข้อมูลล่าสุด</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={records.length === 0}
+            className="min-h-[40px] px-3.5 py-1.5 text-xs font-medium text-emerald-300 bg-emerald-950/60 border border-emerald-800/70 rounded-lg hover:bg-emerald-900/60 disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>ส่งออก Excel</span>
           </button>
 
           <button
