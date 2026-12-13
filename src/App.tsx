@@ -14,11 +14,13 @@ import { DailyDashboard } from './components/DailyDashboard';
 import { ReceivablesDashboard } from './components/ReceivablesDashboard';
 import { ServiceBillingDashboard } from './components/ServiceBillingDashboard';
 import {
+  ChequeAuthError,
   createCheque,
   fetchCheques,
   importFromCsvText,
   patchCheque,
   StorageMode,
+  verifyChequeAdminPin,
   writeCachedLocalRecords,
 } from './lib/chequeApi';
 import {
@@ -64,6 +66,7 @@ export default function App() {
   const [serviceBillingDataset, setServiceBillingDataset] = useState<ServiceBillingDataset | null>(null);
   const [isLoadingServiceBilling, setIsLoadingServiceBilling] = useState<boolean>(true);
   const [isFormModalOpen, setIsFormModalOpen] = useState<boolean>(false);
+  const [chequeAdminToken, setChequeAdminToken] = useState<string | null>(null);
 
   const showToast = useCallback((type: ToastState['type'], message: string) => {
     const id = Date.now();
@@ -175,17 +178,36 @@ export default function App() {
     }
   };
 
+  const handleVerifyChequePin = useCallback(
+    async (pin: string) => {
+      const result = await verifyChequeAdminPin(pin);
+      setChequeAdminToken(result.token);
+      showToast('success', 'ยืนยันรหัส PIN ผู้ดูแลระบบสำเร็จ พร้อมแก้ไขข้อมูลแล้ว');
+    },
+    [showToast]
+  );
+
+  const handleLockChequeAdmin = useCallback(() => {
+    setChequeAdminToken(null);
+    showToast('warning', 'ล็อกสิทธิ์การแก้ไขรายการติดตามรายได้เรียบร้อยแล้ว');
+  }, [showToast]);
+
   const handleRequestUpdate = (original: ChequeRecord, updated: ChequeRecord) => {
     setPendingMutation({ original, updated });
   };
 
   const handleConfirmMutation = async () => {
     if (!pendingMutation) return;
+    if (!chequeAdminToken) {
+      setPendingMutation(null);
+      showToast('error', 'กรุณายืนยันรหัส PIN ผู้ดูแลระบบก่อนแก้ไขข้อมูล');
+      return;
+    }
     const { original, updated } = pendingMutation;
 
     setIsConfirmingMutation(true);
     try {
-      const { record, telegram } = await patchCheque(original, updated);
+      const { record, telegram } = await patchCheque(original, updated, chequeAdminToken);
       setRecords((prev) => {
         const next = prev.map((r) => (r.id === original.id ? record : r));
         if (storageMode === 'local_server') writeCachedLocalRecords(next);
@@ -201,6 +223,10 @@ export default function App() {
         showToast('warning', 'อัปเดตข้อมูลแล้ว แต่แจ้งเตือน Telegram ไม่สำเร็จ');
       }
     } catch (err) {
+      if (err instanceof ChequeAuthError) {
+        setChequeAdminToken(null);
+        setPendingMutation(null);
+      }
       const msg = err instanceof Error ? err.message : 'อัปเดตข้อมูลไม่สำเร็จ';
       showToast('error', msg);
     } finally {
@@ -341,6 +367,9 @@ export default function App() {
               onImportCsv={handleImportCsvText}
               onRefresh={loadCheques}
               isLoading={isSyncing}
+              adminToken={chequeAdminToken}
+              onVerifyPin={handleVerifyChequePin}
+              onLockAdmin={handleLockChequeAdmin}
             />
           </div>
         )}
@@ -357,6 +386,9 @@ export default function App() {
             onImportCsv={handleImportCsvText}
             onRefresh={loadCheques}
             isLoading={isSyncing}
+            adminToken={chequeAdminToken}
+            onVerifyPin={handleVerifyChequePin}
+            onLockAdmin={handleLockChequeAdmin}
           />
         )}
 

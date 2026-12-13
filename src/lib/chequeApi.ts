@@ -124,16 +124,56 @@ export async function createCheque(
   };
 }
 
+export class ChequeAuthError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ChequeAuthError';
+  }
+}
+
+export async function verifyChequeAdminPin(
+  pin: string
+): Promise<{ token: string; expiresAt: number }> {
+  const res = await fetch('/api/cheques', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'verify_pin',
+      pin,
+    }),
+  });
+
+  const data = await safeParseApiJson<{
+    ok?: boolean;
+    token?: string;
+    expiresAt?: number;
+    message?: string;
+  }>(res, 'รหัส PIN ไม่ถูกต้อง');
+
+  if (!res.ok || !data.ok || !data.token) {
+    throw new Error(data.message || 'รหัส PIN ไม่ถูกต้อง');
+  }
+
+  return {
+    token: data.token,
+    expiresAt: data.expiresAt ?? Date.now() + 8 * 60 * 60 * 1000,
+  };
+}
+
 export async function patchCheque(
   original: ChequeRecord,
-  updated: ChequeRecord
+  updated: ChequeRecord,
+  adminToken: string
 ): Promise<{
   record: ChequeRecord;
   telegram: TelegramNotifyResponse;
 }> {
   const res = await fetch('/api/cheques', {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminToken}`,
+    },
     body: JSON.stringify({
       id: original.id,
       rowNumber: original.rowNumber,
@@ -154,13 +194,18 @@ export async function patchCheque(
   });
   const data = await safeParseApiJson<{
     ok: boolean;
+    authExpired?: boolean;
     record?: ChequeRecord;
     telegram?: TelegramNotifyResponse;
     message?: string;
   }>(res, 'ไม่สามารถอัปเดตรายการได้');
 
   if (!res.ok || !data.ok || !data.record) {
-    throw new Error(data.message || 'ไม่สามารถอัปเดตรายการได้');
+    const msg = data.message || 'ไม่สามารถอัปเดตรายการได้';
+    if (res.status === 401 || data.authExpired) {
+      throw new ChequeAuthError(msg);
+    }
+    throw new Error(msg);
   }
   return {
     record: data.record,

@@ -1,3 +1,14 @@
+import {
+  clearPinFailures,
+  getBearerToken,
+  getClientIp,
+  isPinRateLimited,
+  issueAdminToken,
+  recordPinFailure,
+  verifyAdminPin,
+  verifyAdminToken,
+} from './_adminAuth.ts';
+
 const DEFAULT_GOOGLE_SHEETS_WEBHOOK_URL =
   'https://script.google.com/macros/s/AKfycbwa2kmNVP_dyu6ZqQr7Beds52K_HwoNWqChCg-7bQGOR8pLNl55Yw7Z8GW6ajkQxrMA/exec';
 
@@ -37,7 +48,9 @@ interface StoredChequeRecord {
 
 interface VercelReq {
   method?: string;
+  headers?: Record<string, string | string[] | undefined>;
   body?: unknown;
+  socket?: { remoteAddress?: string };
 }
 
 interface VercelRes {
@@ -319,6 +332,29 @@ export default async function handler(req: VercelReq, res: VercelRes) {
         return res.status(400).json({ ok: false, message: 'ข้อมูลไม่ถูกต้อง' });
       }
 
+      if (b.action === 'verify_pin') {
+        const clientIp = getClientIp(req);
+        if (isPinRateLimited(clientIp)) {
+          return res.status(429).json({
+            ok: false,
+            message: 'กรอกรหัส PIN ผิดเกินกำหนด กรุณารอสักครู่แล้วลองใหม่อีกครั้ง',
+          });
+        }
+
+        const pin = typeof b.pin === 'string' ? b.pin : '';
+        if (!verifyAdminPin(pin)) {
+          recordPinFailure(clientIp);
+          return res.status(401).json({
+            ok: false,
+            message: 'รหัส PIN ไม่ถูกต้อง กรุณาตรวจสอบและลองใหม่อีกครั้ง',
+          });
+        }
+
+        clearPinFailures(clientIp);
+        const { token, expiresAt } = issueAdminToken();
+        return res.status(200).json({ ok: true, token, expiresAt });
+      }
+
       const date = normalizeDateValue(b.date);
       const invoice = String(b.invoice ?? '').trim();
       const customerName = String(b.customerName ?? '').trim();
@@ -405,6 +441,15 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     }
 
     if (req.method === 'PATCH') {
+      const token = getBearerToken(req);
+      if (!token || !verifyAdminToken(token)) {
+        return res.status(401).json({
+          ok: false,
+          authExpired: true,
+          message: 'กรุณายืนยันรหัส PIN ผู้ดูแลระบบก่อนแก้ไขและอัปเดตข้อมูล',
+        });
+      }
+
       const b = parseBody(req.body);
       if (!b) {
         return res.status(400).json({ ok: false, message: 'ข้อมูลอัปเดตไม่ถูกต้อง' });
