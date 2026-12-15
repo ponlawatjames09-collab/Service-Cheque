@@ -28,11 +28,18 @@ import {
   fetchReceivablesDataset,
   saveUploadedReceivablesCsv,
 } from './lib/receivablesApi';
-import { fetchServiceBillingDataset } from './lib/serviceBillingApi';
+import {
+  fetchDriveJobSheetPdfs,
+  fetchServiceBillingDataset,
+} from './lib/serviceBillingApi';
 import { notifyTelegram } from './lib/telegramClient';
 import { ChequeRecord } from './types/cheque';
 import { parseReceivablesCsv, ReceivablesDataset } from './types/receivable';
-import { ServiceBillingDataset, ServiceBillingRecord } from './types/serviceBilling';
+import {
+  DriveJobSheetFile,
+  ServiceBillingDataset,
+  ServiceBillingRecord,
+} from './types/serviceBilling';
 
 type ActiveTab = 'overview' | 'list' | 'receivables' | 'service-billing';
 
@@ -65,6 +72,8 @@ export default function App() {
   const [isLoadingReceivables, setIsLoadingReceivables] = useState<boolean>(true);
   const [serviceBillingDataset, setServiceBillingDataset] = useState<ServiceBillingDataset | null>(null);
   const [isLoadingServiceBilling, setIsLoadingServiceBilling] = useState<boolean>(true);
+  const [driveJobSheetFiles, setDriveJobSheetFiles] = useState<DriveJobSheetFile[]>([]);
+  const [isLoadingDriveFiles, setIsLoadingDriveFiles] = useState<boolean>(false);
   const [isFormModalOpen, setIsFormModalOpen] = useState<boolean>(false);
   const [chequeAdminToken, setChequeAdminToken] = useState<string | null>(null);
 
@@ -120,16 +129,34 @@ export default function App() {
     [showToast]
   );
 
+  const loadDriveJobSheets = useCallback(async () => {
+    setIsLoadingDriveFiles(true);
+    try {
+      const res = await fetchDriveJobSheetPdfs();
+      setDriveJobSheetFiles(res.files);
+      return res.files;
+    } catch {
+      return null;
+    } finally {
+      setIsLoadingDriveFiles(false);
+    }
+  }, []);
+
   const loadServiceBilling = useCallback(
     async (showSuccessToast = false) => {
       setIsLoadingServiceBilling(true);
       try {
-        const data = await fetchServiceBillingDataset();
+        const [data, driveFiles] = await Promise.all([
+          fetchServiceBillingDataset(),
+          loadDriveJobSheets(),
+        ]);
         setServiceBillingDataset(data);
         if (showSuccessToast) {
+          const pdfNote =
+            driveFiles !== null ? ` · ไฟล์ PDF ใน Drive ${driveFiles.length} ไฟล์` : '';
           showToast(
             'success',
-            `ซิงค์รายการงานวางบิลฝ่าย Service สำเร็จ (${data.records.length.toLocaleString('th-TH')} งาน)`
+            `ซิงค์รายการงานวางบิลฝ่าย Service สำเร็จ (${data.records.length.toLocaleString('th-TH')} งาน${pdfNote})`
           );
         }
       } catch (err) {
@@ -140,7 +167,7 @@ export default function App() {
         setIsLoadingServiceBilling(false);
       }
     },
-    [showToast]
+    [loadDriveJobSheets, showToast]
   );
 
   useEffect(() => {
@@ -148,6 +175,32 @@ export default function App() {
     loadReceivables(false);
     loadServiceBilling(false);
   }, [loadCheques, loadReceivables, loadServiceBilling]);
+
+  // Real-time sync of Google Drive JobSheet PDFs while viewing Service Billing
+  useEffect(() => {
+    if (activeTab !== 'service-billing') return;
+    void loadDriveJobSheets();
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadDriveJobSheets();
+      }
+    }, 30000);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void loadDriveJobSheets();
+      }
+    };
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [activeTab, loadDriveJobSheets]);
 
   const handleCreateCheque = async (values: ChequeFormValues): Promise<boolean> => {
     setIsSubmitting(true);
@@ -405,7 +458,9 @@ export default function App() {
         {activeTab === 'service-billing' && (
           <ServiceBillingDashboard
             dataset={serviceBillingDataset}
+            driveFiles={driveJobSheetFiles}
             isLoading={isLoadingServiceBilling}
+            isLoadingDrive={isLoadingDriveFiles}
             onRefresh={() => loadServiceBilling(true)}
             onRecordUpdated={handleServiceBillingRecordUpdated}
             onNotify={showToast}

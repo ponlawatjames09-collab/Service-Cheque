@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import chequesHandler from './api/cheques.ts';
+import driveJobsheetsHandler from './api/drive-jobsheets.ts';
 import healthHandler from './api/health.ts';
 import importSheetHandler from './api/import-sheet.ts';
 import receivablesHandler from './api/receivables.ts';
@@ -25,6 +26,10 @@ async function startServer() {
 
   app.all('/api/cheques', (req, res) => {
     void chequesHandler(req, res);
+  });
+
+  app.all('/api/drive-jobsheets', (req, res) => {
+    void driveJobsheetsHandler(req, res);
   });
 
   app.all('/api/import-sheet', (req, res) => {

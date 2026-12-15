@@ -9,6 +9,7 @@ import {
   Download,
   ExternalLink,
   FileSpreadsheet,
+  FileText,
   KeyRound,
   Lock,
   LockOpen,
@@ -29,7 +30,12 @@ import {
 import { formatTHB } from '../types/receivable';
 import {
   BillingStatusType,
+  buildServiceBillingPdfIndex,
+  DriveJobSheetFile,
+  DriveJobSheetMatch,
   getCurrentMonthTabBangkok,
+  JOBSHEET_DRIVE_FOLDER_URL,
+  matchServiceBillingJobSheet,
   SERVICE_BILLING_SHEET_URL,
   ServiceBillingDataset,
   ServiceBillingRecord,
@@ -37,14 +43,21 @@ import {
 
 interface ServiceBillingDashboardProps {
   dataset: ServiceBillingDataset | null;
+  driveFiles?: DriveJobSheetFile[];
   isLoading: boolean;
+  isLoadingDrive?: boolean;
   onRefresh: () => Promise<void>;
   onRecordUpdated: (updated: ServiceBillingRecord) => void;
   onNotify: (type: 'success' | 'warning' | 'error', message: string) => void;
 }
 
 type BillingFilter = 'active_billing' | 'all' | BillingStatusType;
-type SpecialFilter = 'all' | 'has_revenue' | 'unbilled_with_revenue' | 'has_invoice';
+type SpecialFilter =
+  | 'all'
+  | 'has_revenue'
+  | 'unbilled_with_revenue'
+  | 'has_invoice'
+  | 'has_pdf';
 type SortMode = 'month_desc' | 'revenue_desc' | 'hospital_asc';
 
 function BillingStatusInline({ status }: { status: BillingStatusType }) {
@@ -74,7 +87,9 @@ function BillingStatusInline({ status }: { status: BillingStatusType }) {
 
 export function ServiceBillingDashboard({
   dataset,
+  driveFiles = [],
   isLoading,
+  isLoadingDrive = false,
   onRefresh,
   onRecordUpdated,
   onNotify,
@@ -82,6 +97,18 @@ export function ServiceBillingDashboard({
   const records = dataset?.records ?? [];
   const months = dataset?.months ?? [];
   const currentMonthTab = useMemo(() => getCurrentMonthTabBangkok(), []);
+
+  const pdfIndex = useMemo(() => buildServiceBillingPdfIndex(driveFiles), [driveFiles]);
+
+  const matchedPdfMap = useMemo(() => {
+    const map = new Map<string, DriveJobSheetMatch>();
+    if (pdfIndex.totalFiles === 0 || records.length === 0) return map;
+    for (const r of records) {
+      const m = matchServiceBillingJobSheet(r, pdfIndex);
+      if (m) map.set(r.id, m);
+    }
+    return map;
+  }, [records, pdfIndex]);
 
   const [selectedMonth, setSelectedMonth] = useState<string>(currentMonthTab);
   const [hasManualMonthChange, setHasManualMonthChange] = useState(false);
@@ -380,9 +407,15 @@ export function ServiceBillingDashboard({
         return false;
       }
       if (specialFilter === 'has_invoice' && !r.invoice.trim()) return false;
+      if (specialFilter === 'has_pdf' && !matchedPdfMap.has(r.id)) return false;
 
       if (q) {
-        const hay = `${r.hospitalName} ${r.serialNumber} ${r.invoice} ${r.jobNumber} ${r.engineerName} ${r.contractNo} ${r.billingOfficer} ${r.phone}`.toLowerCase();
+        const pdfNames =
+          matchedPdfMap
+            .get(r.id)
+            ?.allFiles.map((f) => f.name)
+            .join(' ') ?? '';
+        const hay = `${r.hospitalName} ${r.serialNumber} ${r.invoice} ${r.jobNumber} ${r.jobType} ${r.engineerName} ${r.contractNo} ${r.billingOfficer} ${r.phone} ${pdfNames}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -401,7 +434,17 @@ export function ServiceBillingDashboard({
     });
 
     return list;
-  }, [scopeRecords, billingFilter, specialFilter, searchQuery, sortMode]);
+  }, [scopeRecords, billingFilter, specialFilter, searchQuery, sortMode, matchedPdfMap]);
+
+  const scopeMatchedPdfCount = useMemo(
+    () => scopeRecords.reduce((cnt, r) => cnt + (matchedPdfMap.has(r.id) ? 1 : 0), 0),
+    [scopeRecords, matchedPdfMap]
+  );
+
+  const selectedRecordPdfMatch = useMemo(
+    () => (selectedRecord ? matchedPdfMap.get(selectedRecord.id) ?? null : null),
+    [selectedRecord, matchedPdfMap]
+  );
 
   const filteredRevenueSum = useMemo(
     () => filteredRecords.reduce((s, r) => s + r.revenue, 0),
@@ -610,6 +653,19 @@ export function ServiceBillingDashboard({
                 ? 'เชื่อมต่อ Google Sheet สด'
                 : 'ข้อมูลสำรองในระบบ'}
             </span>
+            {pdfIndex.totalFiles > 0 && (
+              <>
+                <span className="text-slate-600" aria-hidden="true">·</span>
+                <a
+                  href={JOBSHEET_DRIVE_FOLDER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-rose-300/90 hover:text-rose-200 underline underline-offset-2 tabular-nums"
+                >
+                  ใบงาน PDF ({pdfIndex.totalFiles} ไฟล์ใน Drive)
+                </a>
+              </>
+            )}
           </p>
         </div>
 
@@ -651,10 +707,10 @@ export function ServiceBillingDashboard({
           <button
             type="button"
             onClick={onRefresh}
-            disabled={isLoading}
+            disabled={isLoading || isLoadingDrive}
             className="min-h-[40px] px-3.5 py-1.5 text-xs font-medium text-teal-300 bg-teal-950/60 border border-teal-800/70 rounded-lg hover:bg-teal-900/60 disabled:opacity-60 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isLoadingDrive ? 'animate-spin' : ''}`} />
             <span>ซิงค์ข้อมูลล่าสุด</span>
           </button>
 
@@ -996,6 +1052,9 @@ export function ServiceBillingDashboard({
               <option value="has_revenue">เฉพาะงานที่มี Revenue &gt; 0</option>
               <option value="unbilled_with_revenue">มี Revenue แต่ยังไม่ได้วางบิล</option>
               <option value="has_invoice">เฉพาะงานที่มีเลข Invoice (AS)</option>
+              <option value="has_pdf">
+                เฉพาะงานที่มีไฟล์ PDF ใบงาน ({scopeMatchedPdfCount})
+              </option>
             </select>
 
             <select
@@ -1038,16 +1097,36 @@ export function ServiceBillingDashboard({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80 text-xs">
-                  {visibleRecords.map((row) => (
-                    <tr
-                      key={row.id}
-                      onClick={() => openRecordEditor(row)}
-                      className="hover:bg-slate-800/50 cursor-pointer transition-colors"
-                    >
+                  {visibleRecords.map((row) => {
+                    const pdfMatch = matchedPdfMap.get(row.id);
+                    return (
+                      <tr
+                        key={row.id}
+                        onClick={() => openRecordEditor(row)}
+                        className="hover:bg-slate-800/50 cursor-pointer transition-colors"
+                      >
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="font-medium text-slate-100">{row.monthLabelTh}</div>
-                        <div className="text-[11px] font-mono-nums text-slate-400">
-                          Job {row.jobNumber}
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-mono-nums text-slate-400">
+                          <span>Job {row.jobNumber}</span>
+                          {pdfMatch && (
+                            <a
+                              href={pdfMatch.primaryFile.viewUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              title={`เปิดไฟล์ใบงาน: ${pdfMatch.primaryFile.name}${
+                                pdfMatch.allFiles.length > 1
+                                  ? ` (+อีก ${pdfMatch.allFiles.length - 1} ไฟล์)`
+                                  : ''
+                              }`}
+                              aria-label={`เปิดไฟล์ใบงาน PDF ของ Job ${row.jobNumber}`}
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold font-sans text-rose-200 bg-rose-950/70 border border-rose-700/70 hover:bg-rose-900/80 transition-colors"
+                            >
+                              <FileText className="w-3 h-3 shrink-0" />
+                              <span>PDF</span>
+                            </a>
+                          )}
                         </div>
                       </td>
                       <td className="py-3 px-3 text-slate-100 max-w-[240px] truncate" title={row.hospitalName}>
@@ -1091,61 +1170,90 @@ export function ServiceBillingDashboard({
                         </button>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
 
             {/* Mobile Touch List */}
             <div className="md:hidden divide-y divide-slate-800/80">
-              {visibleRecords.map((row) => (
-                <button
-                  key={row.id}
-                  type="button"
-                  onClick={() => openRecordEditor(row)}
-                  className="w-full text-left px-4 py-3.5 min-h-[76px] flex items-center justify-between gap-3 hover:bg-slate-800/50 active:bg-slate-800 transition-colors"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-100 truncate">
-                        {row.hospitalName}
-                      </span>
-                      <span
-                        className={`text-sm font-mono-nums shrink-0 ${
-                          row.revenue > 0 ? 'font-bold text-slate-100' : 'text-slate-500'
-                        }`}
-                      >
-                        ฿{formatTHB(row.revenue)}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-400">
-                      <span className="font-mono-nums text-slate-300">S/N: {row.serialNumber}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{row.monthLabelTh}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono-nums">Job {row.jobNumber}</span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
-                      <span>สัญญา: {row.contractNo || '-'}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>เจ้าหน้าที่: {row.billingOfficer || '-'}</span>
-                      {row.phone && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono-nums">{row.phone}</span>
-                        </>
+              {visibleRecords.map((row) => {
+                const pdfMatch = matchedPdfMap.get(row.id);
+                return (
+                  <div
+                    key={row.id}
+                    className="w-full px-4 py-3.5 min-h-[76px] flex items-center justify-between gap-2.5 hover:bg-slate-800/50 transition-colors"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => openRecordEditor(row)}
+                      className="min-w-0 flex-1 text-left space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-slate-100 truncate">
+                          {row.hospitalName}
+                        </span>
+                        <span
+                          className={`text-sm font-mono-nums shrink-0 ${
+                            row.revenue > 0 ? 'font-bold text-slate-100' : 'text-slate-500'
+                          }`}
+                        >
+                          ฿{formatTHB(row.revenue)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-400">
+                        <span className="font-mono-nums text-slate-300">S/N: {row.serialNumber}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{row.monthLabelTh}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-nums">Job {row.jobNumber}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
+                        <span>สัญญา: {row.contractNo || '-'}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>เจ้าหน้าที่: {row.billingOfficer || '-'}</span>
+                        {row.phone && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono-nums">{row.phone}</span>
+                          </>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <BillingStatusInline status={row.billingStatus} />
+                        <span className="text-[11px] font-mono-nums text-slate-400 truncate max-w-[150px]">
+                          {row.invoice ? `INV: ${row.invoice}` : 'INV: -'}
+                        </span>
+                      </div>
+                    </button>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {pdfMatch && (
+                        <a
+                          href={pdfMatch.primaryFile.viewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`เปิดไฟล์ใบงาน: ${pdfMatch.primaryFile.name}`}
+                          aria-label={`เปิดไฟล์ใบงาน PDF ของ Job ${row.jobNumber}`}
+                          className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-200 bg-rose-950/70 border border-rose-700/70 hover:bg-rose-900/80 inline-flex items-center gap-1 transition-colors"
+                        >
+                          <FileText className="w-3.5 h-3.5 shrink-0" />
+                          <span>PDF</span>
+                        </a>
                       )}
-                    </div>
-                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <BillingStatusInline status={row.billingStatus} />
-                      <span className="text-[11px] font-mono-nums text-slate-400 truncate max-w-[150px]">
-                        {row.invoice ? `INV: ${row.invoice}` : 'INV: -'}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openRecordEditor(row)}
+                        aria-label={`ดูรายละเอียด ${row.hospitalName}`}
+                        className="p-1.5 text-slate-500 hover:text-slate-300"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
-                </button>
-              ))}
+                );
+              })}
             </div>
 
             {/* Pagination */}
@@ -1351,6 +1459,38 @@ export function ServiceBillingDashboard({
                   <span className="text-slate-200 text-right">{selectedRecord.engineerName}</span>
                 </div>
               </div>
+
+              {selectedRecordPdfMatch && (
+                <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-rose-200 inline-flex items-center gap-1.5">
+                      <FileText className="w-4 h-4 text-rose-400" />
+                      <span>เอกสารใบงาน PDF ใน Google Drive ({selectedRecordPdfMatch.allFiles.length} ไฟล์)</span>
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {selectedRecordPdfMatch.allFiles.map((file) => (
+                      <div
+                        key={file.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2"
+                      >
+                        <span className="text-xs text-slate-200 truncate" title={file.name}>
+                          {file.name}
+                        </span>
+                        <a
+                          href={file.viewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 min-h-[32px] px-3 py-1 rounded-md text-xs font-semibold text-rose-100 bg-rose-700/80 hover:bg-rose-600 inline-flex items-center gap-1 transition-colors"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>PDF</span>
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Editable Fields AT, AU, AV */}
               <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">

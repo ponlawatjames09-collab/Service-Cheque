@@ -1,4 +1,6 @@
 import {
+  DriveJobSheetFile,
+  JOBSHEET_DRIVE_FOLDER_ID,
   parseMonthTabMeta,
   parseServiceBillingCsvTab,
   SERVICE_BILLING_SHEET_ID,
@@ -6,6 +8,38 @@ import {
 } from '../types/serviceBilling';
 
 const FALLBACK_JAN_SNAPSHOT_URL = '/assets/aistudio/_FR-SV-04__Rev_0ee3f407.00';
+
+export interface DriveJobSheetsResponse {
+  folderId: string;
+  fetchedAt: string;
+  files: DriveJobSheetFile[];
+}
+
+export async function fetchDriveJobSheetPdfs(): Promise<DriveJobSheetsResponse> {
+  const res = await fetch(
+    `/api/drive-jobsheets?folderId=${encodeURIComponent(JOBSHEET_DRIVE_FOLDER_ID)}&_t=${Date.now()}`,
+    { cache: 'no-store' }
+  );
+  const rawText = await res.text();
+  if (!res.ok || !rawText.trim()) {
+    throw new Error('ไม่สามารถซิงค์รายการไฟล์ PDF จาก Google Drive ได้');
+  }
+  const data = JSON.parse(rawText) as {
+    ok?: boolean;
+    folderId?: string;
+    fetchedAt?: string;
+    files?: DriveJobSheetFile[];
+    message?: string;
+  };
+  if (!data.ok || !Array.isArray(data.files)) {
+    throw new Error(data.message || 'ไม่สามารถอ่านรายการไฟล์ PDF จาก Google Drive ได้');
+  }
+  return {
+    folderId: data.folderId || JOBSHEET_DRIVE_FOLDER_ID,
+    fetchedAt: data.fetchedAt || new Date().toISOString(),
+    files: data.files,
+  };
+}
 
 export async function fetchServiceBillingDataset(): Promise<ServiceBillingDataset> {
   try {
