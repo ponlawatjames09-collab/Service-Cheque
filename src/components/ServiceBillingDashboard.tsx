@@ -1107,7 +1107,7 @@ export function ServiceBillingDashboard({
                       >
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="font-medium text-slate-100">{row.monthLabelTh}</div>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-mono-nums text-slate-400">
+                        <div className="mt-0.5 flex flex-col items-start gap-1 text-[11px] font-mono-nums text-slate-400">
                           <span>Job {row.jobNumber}</span>
                           {pdfMatch && (
                             <a
